@@ -254,7 +254,7 @@
   function notesBlock(w) {
     const nt = noteOf(w);
     if (!nt) return `<p class="nc-txt">${esc(sentence(w))}</p>`;
-    return `<dl class="nc-notes">${['n', 'p', 'f'].map(k => `<div><dt>${esc(t('notes.' + k))}</dt><dd>${esc(nt.txt[k])}</dd></div>`).join('')}</dl>`;
+    return `<dl class="nc-notes">${['n', 'p', 'f'].filter(k => nt.txt[k]).map(k => `<div><dt>${esc(t('notes.' + k))}</dt><dd>${esc(nt.txt[k])}</dd></div>`).join('')}</dl>`;
   }
   function facts(w) {
     if (IS_WINE) return [w.region, w.country ? t('country.' + w.country) : '', w.grape].filter(Boolean);

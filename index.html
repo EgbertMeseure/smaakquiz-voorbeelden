@@ -38,10 +38,20 @@ a.card img{display:block;width:100%;height:auto;aspect-ratio:16/8;object-fit:cov
 .prices .amt span{font-size:16px;color:#4a453e}
 .prices .own{font-size:15px;color:#4a453e}
 .prices .vat{flex-basis:100%;margin:0;font-size:13px;color:#6b655c}
+.prices .site{flex-basis:100%;margin:0;font-size:15px;color:#1d1b18;border-top:1px solid #ece7df;padding-top:10px}
+.contact{margin-top:20px;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px 40px;scroll-margin-top:16px}
+.contact h2{margin:0 0 8px;font:400 30px/1 "Instrument Serif",serif}
+.contact h3{margin:6px 0 8px;font:500 13px/1.4 Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6b655c}
+.contact .cl{margin:0;display:flex;flex-wrap:wrap;gap:8px 20px}
+.contact a{color:#1d1b18;text-decoration:underline;text-decoration-color:#c9bfae;text-underline-offset:4px;min-height:32px;display:inline-flex;align-items:center;overflow-wrap:anywhere}
+.contact a:hover,.contact a:focus-visible{text-decoration-color:#1d1b18}
+a.card.custom{text-decoration:none}
+a.card.custom:hover,a.card.custom:focus-visible{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 14px 34px rgba(0,0,0,.18)}
+html{scroll-behavior:smooth}
 footer.wrap{padding-top:40px;margin:0 auto 28px;font-size:13px;color:#6b655c}
 footer p{margin:4px 0}
 @media (max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:820px){.cards{grid-template-columns:1fr}.prices{gap:8px 24px;padding:16px 18px}.prices h2{flex-basis:100%}.prices .amt b{font-size:34px}.sub{font-size:16px}}
+@media (max-width:820px){.contact{grid-template-columns:1fr;padding:16px 18px}.cards{grid-template-columns:1fr}.prices{gap:8px 24px;padding:16px 18px}.prices h2{flex-basis:100%}.prices .amt b{font-size:34px}.sub{font-size:16px}}
 </style>
 </head>
 <body>
@@ -57,14 +67,21 @@ footer p{margin:4px 0}
     <a class="card" href="wijn/"><img src="img/wijn.jpg" alt="" width="900" height="600"><div class="tx"><b data-t="wine">Wijn</b><span data-t="wine.s">Klassiek</span></div></a>
     <a class="card" href="whisky/"><img src="img/whisky.jpg" alt="" width="900" height="600"><div class="tx"><b>Whisky</b><span data-t="whisky.s">Bar</span></div></a>
     <a class="card" href="gin/"><img src="img/gin.jpg" alt="" width="900" height="600"><div class="tx"><b>Gin</b><span data-t="gin.s">Licht &amp; modern</span></div></a>
-    <div class="card custom" role="note"><div class="mix" aria-hidden="true" data-t="mix.v">Wijn · Whisky · Gin · Bier · …</div><div class="tx"><b data-t="mix">Op maat</b><span data-t="mix.s">Op aanvraag</span></div><p data-t="mix.d">Alles kan op maat: een mix van wijn, sterke dranken, bier of je eigen assortiment, met eigen vragen, stijl, talen en koppeling aan je voorraad of webshop.</p></div>
+    <a class="card custom" href="#contact"><div class="mix" aria-hidden="true" data-t="mix.v">Wijn · Whisky · Gin · Bier · …</div><div class="tx"><b data-t="mix">Op maat</b><span data-t="mix.s">Op aanvraag</span></div><p data-t="mix.d">Alles kan op maat: een mix van wijn, sterke dranken, bier of je eigen assortiment, met eigen vragen, stijl, talen en koppeling aan je voorraad of webshop.</p></a>
   </div>
   <section class="prices" aria-labelledby="ph">
     <h2 id="ph"><span data-t="p.h">Prijs</span><small data-t="p.all">geldt voor elk voorbeeld</small></h2>
     <div class="amt"><b>€ 550</b><span data-t="p.once">eenmalig</span></div>
     <div class="amt"><b>€ 55</b><span data-t="p.month">per maand</span></div>
     <div class="own"><span data-t="p.own">eigen huisstijl</span> + € 350</div>
+    <p class="site"><span data-t="p.site">Ook je volledige website laten vernieuwen? Dat kan, op aanvraag.</span></p>
     <p class="vat" data-t="p.vat">Alle prijzen excl. btw</p>
+  </section>
+  <section class="contact" id="contact" aria-labelledby="ch">
+    <div><h2 id="ch" data-t="c.h">Contact</h2>
+      <p class="cl"><a href="mailto:meseure.egbert@gmail.com">meseure.egbert@gmail.com</a><a href="tel:+32456338678">0456 33 86 78</a></p></div>
+    <div><h3 data-t="c.work">Eerder werk</h3>
+      <p class="cl"><a href="https://ordobox.be" target="_blank" rel="noopener noreferrer">ordobox.be</a><a href="https://pastrytect.com" target="_blank" rel="noopener noreferrer">pastrytect.com</a><a href="https://ordoconfigurator.com" target="_blank" rel="noopener noreferrer">ordoconfigurator.com</a></p></div>
   </section>
 </main>
 <footer class="wrap">
@@ -74,18 +91,18 @@ footer p{margin:4px 0}
 <script>
 /* Teksten van de startpagina in 5 talen. */
 const T = {
-  nl: { 'mix.v': 'Wijn · Whisky · Gin · Bier · …', mix: 'Op maat', 'mix.s': 'Op aanvraag', 'mix.d': 'Alles kan op maat: een mix van wijn, sterke dranken, bier of je eigen assortiment, met eigen vragen, stijl, talen en koppeling aan je voorraad of webshop.', 'p.h': 'Prijs', 'p.all': 'geldt voor elk voorbeeld', 'p.once': 'eenmalig', 'p.month': 'per maand', 'p.own': 'eigen huisstijl', 'p.vat': 'Alle prijzen excl. btw', title: 'Smaakquiz — drie voorbeelden', sub: 'Vragen, dranken, talen en stijl zijn allemaal aan te passen.', wine: 'Wijn', 'wine.s': 'Klassiek', 'whisky.s': 'Bar', 'gin.s': 'Licht & modern', resp: 'Geniet met mate. 18+', copy: '© 2026 Egbert Meseure. Alle rechten voorbehouden.' },
-  fr: { 'mix.v': 'Vin · Whisky · Gin · Bière · …', mix: 'Sur mesure', 'mix.s': 'Sur demande', 'mix.d': 'Tout est possible sur mesure : un mélange de vins, spiritueux, bières ou votre propre assortiment, avec vos questions, votre style, vos langues et un lien avec votre stock ou votre boutique en ligne.', 'p.h': 'Prix', 'p.all': 'valable pour chaque exemple', 'p.once': 'une fois', 'p.month': 'par mois', 'p.own': 'votre propre style', 'p.vat': 'Tous les prix hors TVA', title: 'Quiz de goût — trois exemples', sub: 'Questions, boissons, langues et style sont entièrement adaptables.', wine: 'Vin', 'wine.s': 'Classique', 'whisky.s': 'Bar', 'gin.s': 'Clair & moderne', resp: 'À consommer avec modération. 18+', copy: '© 2026 Egbert Meseure. Tous droits réservés.' },
-  en: { 'mix.v': 'Wine · Whisky · Gin · Beer · …', mix: 'Made to measure', 'mix.s': 'On request', 'mix.d': 'Everything can be made to measure: a mix of wine, spirits, beer or your own range, with your own questions, style, languages and a link to your stock or webshop.', 'p.h': 'Price', 'p.all': 'applies to each example', 'p.once': 'one-off', 'p.month': 'per month', 'p.own': 'your own house style', 'p.vat': 'All prices excl. VAT', title: 'Taste quiz — three examples', sub: 'Questions, drinks, languages and style can all be adapted.', wine: 'Wine', 'wine.s': 'Classic', 'whisky.s': 'Bar', 'gin.s': 'Light & modern', resp: 'Enjoy responsibly. 18+', copy: '© 2026 Egbert Meseure. All rights reserved.' },
-  es: { 'mix.v': 'Vino · Whisky · Gin · Cerveza · …', mix: 'A medida', 'mix.s': 'Bajo petición', 'mix.d': 'Todo se puede hacer a medida: una mezcla de vinos, licores, cervezas o tu propio surtido, con tus preguntas, estilo, idiomas y conexión con tu stock o tienda online.', 'p.h': 'Precio', 'p.all': 'válido para cada ejemplo', 'p.once': 'pago único', 'p.month': 'al mes', 'p.own': 'estilo propio', 'p.vat': 'Todos los precios sin IVA', title: 'Quiz de sabor — tres ejemplos', sub: 'Preguntas, bebidas, idiomas y estilo se pueden adaptar.', wine: 'Vino', 'wine.s': 'Clásico', 'whisky.s': 'Bar', 'gin.s': 'Claro y moderno', resp: 'Disfruta con moderación. +18', copy: '© 2026 Egbert Meseure. Todos los derechos reservados.' },
-  de: { 'mix.v': 'Wein · Whisky · Gin · Bier · …', mix: 'Maßgeschneidert', 'mix.s': 'Auf Anfrage', 'mix.d': 'Alles ist maßgeschneidert möglich: ein Mix aus Wein, Spirituosen, Bier oder Ihrem eigenen Sortiment, mit eigenen Fragen, Stil, Sprachen und Anbindung an Ihren Bestand oder Webshop.', 'p.h': 'Preis', 'p.all': 'gilt für jedes Beispiel', 'p.once': 'einmalig', 'p.month': 'pro Monat', 'p.own': 'eigenes Design', 'p.vat': 'Alle Preise zzgl. MwSt.', title: 'Geschmacksquiz — drei Beispiele', sub: 'Fragen, Getränke, Sprachen und Stil lassen sich anpassen.', wine: 'Wein', 'wine.s': 'Klassisch', 'whisky.s': 'Bar', 'gin.s': 'Hell & modern', resp: 'Genieße mit Maß. 18+', copy: '© 2026 Egbert Meseure. Alle Rechte vorbehalten.' }
+  nl: { 'p.site': 'Ook je volledige website laten vernieuwen? Dat kan, op aanvraag.', 'c.h': 'Contact', 'c.work': 'Eerder werk', 'mix.v': 'Wijn · Whisky · Gin · Bier · …', mix: 'Op maat', 'mix.s': 'Op aanvraag', 'mix.d': 'Alles kan op maat: een mix van wijn, sterke dranken, bier of je eigen assortiment, met eigen vragen, stijl, talen en koppeling aan je voorraad of webshop.', 'p.h': 'Prijs', 'p.all': 'geldt voor elk voorbeeld', 'p.once': 'eenmalig', 'p.month': 'per maand', 'p.own': 'eigen huisstijl', 'p.vat': 'Alle prijzen excl. btw', title: 'Smaakquiz — drie voorbeelden', sub: 'Vragen, dranken, talen en stijl zijn allemaal aan te passen.', wine: 'Wijn', 'wine.s': 'Klassiek', 'whisky.s': 'Bar', 'gin.s': 'Licht & modern', resp: 'Geniet met mate. 18+', copy: '© 2026 Egbert Meseure. Alle rechten voorbehouden.' },
+  fr: { 'p.site': 'Envie de refaire tout votre site web ? C’est possible, sur demande.', 'c.h': 'Contact', 'c.work': 'Autres réalisations', 'mix.v': 'Vin · Whisky · Gin · Bière · …', mix: 'Sur mesure', 'mix.s': 'Sur demande', 'mix.d': 'Tout est possible sur mesure : un mélange de vins, spiritueux, bières ou votre propre assortiment, avec vos questions, votre style, vos langues et un lien avec votre stock ou votre boutique en ligne.', 'p.h': 'Prix', 'p.all': 'valable pour chaque exemple', 'p.once': 'une fois', 'p.month': 'par mois', 'p.own': 'votre propre style', 'p.vat': 'Tous les prix hors TVA', title: 'Quiz de goût — trois exemples', sub: 'Questions, boissons, langues et style sont entièrement adaptables.', wine: 'Vin', 'wine.s': 'Classique', 'whisky.s': 'Bar', 'gin.s': 'Clair & moderne', resp: 'À consommer avec modération. 18+', copy: '© 2026 Egbert Meseure. Tous droits réservés.' },
+  en: { 'p.site': 'Want your whole website redone too? That’s possible, on request.', 'c.h': 'Contact', 'c.work': 'Other work', 'mix.v': 'Wine · Whisky · Gin · Beer · …', mix: 'Made to measure', 'mix.s': 'On request', 'mix.d': 'Everything can be made to measure: a mix of wine, spirits, beer or your own range, with your own questions, style, languages and a link to your stock or webshop.', 'p.h': 'Price', 'p.all': 'applies to each example', 'p.once': 'one-off', 'p.month': 'per month', 'p.own': 'your own house style', 'p.vat': 'All prices excl. VAT', title: 'Taste quiz — three examples', sub: 'Questions, drinks, languages and style can all be adapted.', wine: 'Wine', 'wine.s': 'Classic', 'whisky.s': 'Bar', 'gin.s': 'Light & modern', resp: 'Enjoy responsibly. 18+', copy: '© 2026 Egbert Meseure. All rights reserved.' },
+  es: { 'p.site': '¿Quieres renovar también toda tu web? Es posible, bajo petición.', 'c.h': 'Contacto', 'c.work': 'Otros proyectos', 'mix.v': 'Vino · Whisky · Gin · Cerveza · …', mix: 'A medida', 'mix.s': 'Bajo petición', 'mix.d': 'Todo se puede hacer a medida: una mezcla de vinos, licores, cervezas o tu propio surtido, con tus preguntas, estilo, idiomas y conexión con tu stock o tienda online.', 'p.h': 'Precio', 'p.all': 'válido para cada ejemplo', 'p.once': 'pago único', 'p.month': 'al mes', 'p.own': 'estilo propio', 'p.vat': 'Todos los precios sin IVA', title: 'Quiz de sabor — tres ejemplos', sub: 'Preguntas, bebidas, idiomas y estilo se pueden adaptar.', wine: 'Vino', 'wine.s': 'Clásico', 'whisky.s': 'Bar', 'gin.s': 'Claro y moderno', resp: 'Disfruta con moderación. +18', copy: '© 2026 Egbert Meseure. Todos los derechos reservados.' },
+  de: { 'p.site': 'Soll auch Ihre ganze Website erneuert werden? Das ist möglich, auf Anfrage.', 'c.h': 'Kontakt', 'c.work': 'Weitere Projekte', 'mix.v': 'Wein · Whisky · Gin · Bier · …', mix: 'Maßgeschneidert', 'mix.s': 'Auf Anfrage', 'mix.d': 'Alles ist maßgeschneidert möglich: ein Mix aus Wein, Spirituosen, Bier oder Ihrem eigenen Sortiment, mit eigenen Fragen, Stil, Sprachen und Anbindung an Ihren Bestand oder Webshop.', 'p.h': 'Preis', 'p.all': 'gilt für jedes Beispiel', 'p.once': 'einmalig', 'p.month': 'pro Monat', 'p.own': 'eigenes Design', 'p.vat': 'Alle Preise zzgl. MwSt.', title: 'Geschmacksquiz — drei Beispiele', sub: 'Fragen, Getränke, Sprachen und Stil lassen sich anpassen.', wine: 'Wein', 'wine.s': 'Klassisch', 'whisky.s': 'Bar', 'gin.s': 'Hell & modern', resp: 'Genieße mit Maß. 18+', copy: '© 2026 Egbert Meseure. Alle Rechte vorbehalten.' }
 };
 function setLang(l) {
   if (!T[l]) l = 'nl';
   document.documentElement.lang = l;
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[l][el.dataset.t]; });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
-  document.querySelectorAll('a.card').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
+  document.querySelectorAll('a.card:not(.custom)').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
   try { localStorage.setItem('lang', l); } catch (e) {}
 }
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {

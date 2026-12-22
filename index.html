@@ -26,9 +26,14 @@ a.card img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cove
 .card .tx{padding:18px 20px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .card b{font:400 30px/1.1 "Instrument Serif",serif}
 .card span{font-size:14px;color:#6b655c}
-footer{margin:56px 0 28px;font-size:13px;color:#6b655c}
+.prices{margin-top:28px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:baseline;border-top:1px solid #ddd6cc;padding-top:20px}
+.prices div b{font:400 30px/1.1 "Instrument Serif",serif;margin-right:8px}
+.prices div span{color:#4a453e}
+.prices .small b{font-size:22px}.prices .small span{font-size:14px}
+.prices p{grid-column:1/-1;margin:0;font-size:13px;color:#6b655c}
+footer{padding-top:48px;margin:0 auto 28px;font-size:13px;color:#6b655c}
 footer p{margin:4px 0}
-@media (max-width:820px){.cards{grid-template-columns:1fr}.sub{font-size:16px}}
+@media (max-width:820px){.cards{grid-template-columns:1fr}.prices{grid-template-columns:1fr;gap:10px}.sub{font-size:16px}}
 </style>
 </head>
 <body>
@@ -45,6 +50,12 @@ footer p{margin:4px 0}
     <a class="card" href="whisky/"><img src="img/whisky.jpg" alt="" width="900" height="600"><div class="tx"><b>Whisky</b><span data-t="whisky.s">Bar</span></div></a>
     <a class="card" href="gin/"><img src="img/gin.jpg" alt="" width="900" height="600"><div class="tx"><b>Gin</b><span data-t="gin.s">Licht &amp; modern</span></div></a>
   </div>
+  <div class="prices">
+    <div><b>€ 550</b><span data-t="p.once">eenmalig</span></div>
+    <div><b>€ 55</b><span data-t="p.month">per maand</span></div>
+    <div class="small"><b>+ € 350</b><span data-t="p.own">eigen huisstijl</span></div>
+    <p data-t="p.vat">Alle prijzen excl. btw</p>
+  </div>
 </main>
 <footer class="wrap">
   <p data-t="resp">Geniet met mate. 18+</p>
@@ -53,11 +64,11 @@ footer p{margin:4px 0}
 <script>
 /* Teksten van de startpagina in 5 talen. */
 const T = {
-  nl: { title: 'Smaakquiz — drie voorbeelden', sub: 'Vragen, dranken, talen en stijl zijn allemaal aan te passen.', wine: 'Wijn', 'wine.s': 'Klassiek', 'whisky.s': 'Bar', 'gin.s': 'Licht & modern', resp: 'Geniet met mate. 18+', copy: '© 2026 Egbert Meseure. Alle rechten voorbehouden.' },
-  fr: { title: 'Quiz de goût — trois exemples', sub: 'Questions, boissons, langues et style sont entièrement adaptables.', wine: 'Vin', 'wine.s': 'Classique', 'whisky.s': 'Bar', 'gin.s': 'Clair & moderne', resp: 'À consommer avec modération. 18+', copy: '© 2026 Egbert Meseure. Tous droits réservés.' },
-  en: { title: 'Taste quiz — three examples', sub: 'Questions, drinks, languages and style can all be adapted.', wine: 'Wine', 'wine.s': 'Classic', 'whisky.s': 'Bar', 'gin.s': 'Light & modern', resp: 'Enjoy responsibly. 18+', copy: '© 2026 Egbert Meseure. All rights reserved.' },
-  es: { title: 'Quiz de sabor — tres ejemplos', sub: 'Preguntas, bebidas, idiomas y estilo se pueden adaptar.', wine: 'Vino', 'wine.s': 'Clásico', 'whisky.s': 'Bar', 'gin.s': 'Claro y moderno', resp: 'Disfruta con moderación. +18', copy: '© 2026 Egbert Meseure. Todos los derechos reservados.' },
-  de: { title: 'Geschmacksquiz — drei Beispiele', sub: 'Fragen, Getränke, Sprachen und Stil lassen sich anpassen.', wine: 'Wein', 'wine.s': 'Klassisch', 'whisky.s': 'Bar', 'gin.s': 'Hell & modern', resp: 'Genieße mit Maß. 18+', copy: '© 2026 Egbert Meseure. Alle Rechte vorbehalten.' }
+  nl: { 'p.once': 'eenmalig', 'p.month': 'per maand', 'p.own': 'eigen huisstijl', 'p.vat': 'Alle prijzen excl. btw', title: 'Smaakquiz — drie voorbeelden', sub: 'Vragen, dranken, talen en stijl zijn allemaal aan te passen.', wine: 'Wijn', 'wine.s': 'Klassiek', 'whisky.s': 'Bar', 'gin.s': 'Licht & modern', resp: 'Geniet met mate. 18+', copy: '© 2026 Egbert Meseure. Alle rechten voorbehouden.' },
+  fr: { 'p.once': 'une fois', 'p.month': 'par mois', 'p.own': 'votre propre style', 'p.vat': 'Tous les prix hors TVA', title: 'Quiz de goût — trois exemples', sub: 'Questions, boissons, langues et style sont entièrement adaptables.', wine: 'Vin', 'wine.s': 'Classique', 'whisky.s': 'Bar', 'gin.s': 'Clair & moderne', resp: 'À consommer avec modération. 18+', copy: '© 2026 Egbert Meseure. Tous droits réservés.' },
+  en: { 'p.once': 'one-off', 'p.month': 'per month', 'p.own': 'your own house style', 'p.vat': 'All prices excl. VAT', title: 'Taste quiz — three examples', sub: 'Questions, drinks, languages and style can all be adapted.', wine: 'Wine', 'wine.s': 'Classic', 'whisky.s': 'Bar', 'gin.s': 'Light & modern', resp: 'Enjoy responsibly. 18+', copy: '© 2026 Egbert Meseure. All rights reserved.' },
+  es: { 'p.once': 'pago único', 'p.month': 'al mes', 'p.own': 'estilo propio', 'p.vat': 'Todos los precios sin IVA', title: 'Quiz de sabor — tres ejemplos', sub: 'Preguntas, bebidas, idiomas y estilo se pueden adaptar.', wine: 'Vino', 'wine.s': 'Clásico', 'whisky.s': 'Bar', 'gin.s': 'Claro y moderno', resp: 'Disfruta con moderación. +18', copy: '© 2026 Egbert Meseure. Todos los derechos reservados.' },
+  de: { 'p.once': 'einmalig', 'p.month': 'pro Monat', 'p.own': 'eigenes Design', 'p.vat': 'Alle Preise zzgl. MwSt.', title: 'Geschmacksquiz — drei Beispiele', sub: 'Fragen, Getränke, Sprachen und Stil lassen sich anpassen.', wine: 'Wein', 'wine.s': 'Klassisch', 'whisky.s': 'Bar', 'gin.s': 'Hell & modern', resp: 'Genieße mit Maß. 18+', copy: '© 2026 Egbert Meseure. Alle Rechte vorbehalten.' }
 };
 function setLang(l) {
   if (!T[l]) l = 'nl';

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Egbert Meseure. All rights reserved. -->
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smaakquiz gin — voorbeeld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#ffffff;--bg2:#F6F5F3;--ink:#111111;--mute:#6B6B6B;
+  --line:#E6E4E0;--accent:#8B5A2B;
+  --sans:'Outfit','Helvetica Neue',system-ui,sans-serif;
+  --pad:clamp(20px,5vw,72px);
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+.wrap{padding:0 var(--pad);max-width:1120px;margin:0 auto;width:100%}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:999px;padding:14px 28px;font-size:15px;font-weight:500;letter-spacing:.01em;transition:.2s}
+.btn:hover{background:#333;border-color:#333}
+.btn.ol{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ol:hover{background:var(--bg2);border-color:var(--ink)}
+
+header{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+header .bar{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{font-weight:500;font-size:16px;letter-spacing:-.02em}
+.styles{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.styles-lbl{font-size:12px;color:var(--mute);margin-right:6px}
+.styles a{font-size:13px;color:var(--mute);padding:6px 12px;border-radius:999px}
+.styles a:hover{background:var(--bg2);color:var(--ink)}
+.styles a.on{background:var(--ink);color:#fff}
+.styles .prices-link{margin-left:6px;border-radius:999px}
+
+.intro{flex:1;display:flex;align-items:center;min-height:calc(100vh - 68px - 64px)}
+.intro-inner{padding:80px 0;max-width:640px;margin:0 auto;text-align:center}
+.kicker{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin-bottom:20px}
+.intro h1{font-weight:500;letter-spacing:-.035em;line-height:1.08;font-size:clamp(36px,5.5vw,58px)}
+.intro h1 em{font-style:normal;font-weight:500}
+.intro .lead{color:var(--mute);font-size:18px;margin:24px auto 36px;max-width:34em;line-height:1.65}
+.intro .btn{min-width:220px}
+
+.quiz{flex:1;display:flex;flex-direction:column;background:var(--bg)}
+.qhead{display:flex;align-items:center;justify-content:space-between;padding:18px var(--pad) 8px;max-width:1120px;margin:0 auto;width:100%}
+.qhead .tt{font-size:14px;font-weight:500;color:var(--mute)}
+.restart{background:none;border:0;color:var(--mute);padding:8px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.restart:hover{color:var(--ink)}
+.prog{height:3px;background:var(--line);max-width:1120px;margin:0 auto;width:calc(100% - 2*var(--pad));border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .35s;border-radius:99px}
+.qbody{padding:48px var(--pad) 40px;max-width:1120px;margin:0 auto;width:100%;flex:1}
+.stepn{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.qbody h2{font-weight:500;letter-spacing:-.03em;font-size:clamp(28px,4vw,42px);line-height:1.15;margin:12px 0 10px}
+.qbody .hint{color:var(--mute);font-size:17px;margin-bottom:32px}
+.step{display:none}.step.on{display:block;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opts.c2{grid-template-columns:1fr 1fr;max-width:640px}
+.opt{border:1px solid var(--line);border-radius:var(--r);padding:22px 20px;text-align:left;background:var(--bg);font-size:16px;font-weight:500;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:108px;transition:border-color .15s,background .15s,box-shadow .15s}
+.opt small{font-weight:400;color:var(--mute);font-size:14px;line-height:1.4}
+.opt .ic{font-size:18px;line-height:1}
+.ic-rood{color:#8B2D3A}.ic-wit{color:#C4B44A}.ic-rose{color:#E3A1AA}.ic-bubbels{color:#C7A85A}.ic-zoet{color:#B8863A}
+.opt:hover{border-color:#bbb;background:var(--bg2)}
+.opt.sel{border-color:var(--ink);background:var(--ink);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.opt.sel small{color:#cfcfcf}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:10px 18px;background:var(--bg);font-size:14px;font-weight:500;color:var(--ink)}
+.chip:hover{background:var(--bg2);border-color:#bbb}
+.chip.sel{border-color:var(--ink);background:var(--ink);color:#fff}
+.sub2{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:36px 0 14px}
+
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;align-items:center;margin:0 0 28px;max-width:640px}
+.sl span{font-size:13px;color:var(--mute)}
+.sl span:last-child{text-align:right}
+.sl input{width:100%;accent-color:var(--ink);height:28px;grid-column:1/-1}
+
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;width:max-content;overflow:hidden}
+.qty button{width:48px;height:48px;border:0;background:transparent;font-size:20px;color:var(--ink)}
+.qty button:hover{background:var(--bg2)}
+.qty input{width:70px;height:48px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:transparent;text-align:center;font:500 18px var(--sans);color:var(--ink)}
+
+.qfoot{display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad) 32px;max-width:1120px;margin:0 auto;width:100%;gap:12px}
+.qfoot .skip{color:var(--mute);font-size:14px;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.qfoot .skip:hover{color:var(--ink)}
+
+.res,.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tier{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tier-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:8px}
+.tier-head h3{font-weight:500;font-size:18px;letter-spacing:-.02em}
+.tier-head span{font-size:11px;color:var(--mute)}
+.tier-empty,.tier-more{font-size:13.5px;color:var(--mute)}
+.tiers .rc{padding:16px}
+.tiers .rc .pic{height:140px}
+.tiers .rc .pic img,.tiers .rc .pic svg{height:118px}
+.tiers .rc h3{font-size:18px}
+.opt .cnt,.chip .cnt{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.opt.sel .cnt{color:#cfcfcf}
+.chip .cnt{display:inline;margin:0 0 0 6px}
+.order-qtys{max-width:720px;margin:0 0 24px}
+.ow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ow-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ow-info strong{font-weight:500}
+.ow-info span{font-size:13px;color:var(--mute)}
+.ow-empty{color:var(--mute)}
+
+.rc{position:relative;padding:20px 20px 24px;border:1px solid var(--line);border-radius:20px;background:var(--bg2)}
+.rc.best{border-color:var(--ink);background:#fff;box-shadow:0 16px 40px rgba(0,0,0,.06)}
+.rc .m{position:absolute;right:16px;top:16px;background:var(--ink);color:#fff;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;z-index:1}
+.rc .pic{height:200px;display:grid;place-items:center;background:#fff;border-radius:14px;margin-bottom:18px}
+.rc .pic img,.rc .pic svg{height:170px;width:auto;filter:drop-shadow(0 10px 12px rgba(0,0,0,.12))}
+.rc h3{font-weight:500;font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.rc .pr{font-size:13px;color:var(--mute);margin:8px 0 6px;line-height:1.5}
+.rc .pr .ex{display:inline-block;border:1px solid var(--line);color:var(--mute);padding:1px 8px;margin-right:8px;border-radius:999px;font-size:11px}
+.rc .price{font-size:14px;margin-bottom:8px}
+.rc p{font-size:14.5px;color:var(--mute);line-height:1.55}
+.rc .why{margin-top:14px;font-size:14px;color:var(--ink)}
+
+.form{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;max-width:720px}
+.form label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:500;color:var(--mute)}
+.form input,.form textarea,.form select{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 14px;font:400 16px var(--sans);color:var(--ink);outline:none}
+.form input:focus,.form textarea:focus,.form select:focus{border-color:var(--ink)}
+.form .full{grid-column:1/-1}
+.sum{background:var(--bg2);padding:18px 20px;font-size:14.5px;color:var(--mute);margin-top:24px;line-height:1.65;border-radius:14px;max-width:720px}
+.sum b{color:var(--ink)}
+.thanks{text-align:center;padding:48px 0}
+.thanks .tick{width:72px;height:72px;border-radius:50%;background:var(--ink);color:#fff;font-size:32px;display:grid;place-items:center;margin:0 auto 20px}
+.thanks h2{font-size:clamp(36px,6vw,52px);letter-spacing:-.03em;font-weight:500}
+.thanks p{color:var(--mute);max-width:480px;margin:12px auto 28px;font-size:18px}
+
+footer{border-top:1px solid var(--line);color:var(--mute);padding:22px 0;margin-top:auto}
+footer p{font-size:13px;text-align:center}
+
+@media (max-width:900px){
+  header .bar{height:58px}
+  .styles-lbl{display:none}
+  .intro-inner{padding:56px 0 72px;text-align:left}
+  .intro .btn{width:100%}
+  .qbody{padding:28px var(--pad) 28px}
+  .qbody h2{font-size:clamp(26px,8vw,36px)}
+  .opts,.opts.c3,.opts.c2{grid-template-columns:repeat(2,1fr);max-width:none}
+  .opt{min-height:96px;padding:16px}
+  .sl input{height:44px}
+  .qty button,.qty input{height:52px}
+  .res,.tiers{grid-template-columns:1fr}
+  .ow{flex-wrap:wrap}
+  .form{grid-template-columns:1fr}
+  .qfoot{padding:12px var(--pad) calc(16px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line)}
+  .qfoot .btn{min-height:48px}
+  .qfoot #qnext{flex:1}
+}
+@media (max-width:420px){
+  .opts,.opts.c3,.opts.c2{grid-template-columns:1fr}
+  .opt{min-height:72px}
+}
+
+
+html.shot-full,html.shot-full body{min-height:0!important;height:auto!important}
+html.shot-full .intro,html.shot-full .quiz{min-height:0!important}
+html.shot-full footer{margin-top:0!important}
+html.shot-full .qfoot{position:static!important}
+
+@media (min-width:701px) and (max-width:1100px){
+  .res,.tiers{grid-template-columns:repeat(2,1fr)}
+}
+
+html,body{overflow-x:hidden;max-width:100%}
+header .bar{flex-wrap:wrap;height:auto;min-height:68px;padding:8px 0;gap:8px 16px}
+.langs{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
+.langs button{min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:12px;font-weight:500;font-family:inherit}
+.langs button.on,.langs button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.langs button:hover{background:var(--bg2);color:var(--ink)}
+.answers{display:flex;flex-wrap:wrap;gap:8px;padding:10px var(--pad);background:var(--bg)}
+.answers[hidden]{display:none!important}
+.ans-chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font-size:13px;max-width:100%}
+.ans-chip:hover{border-color:var(--ink)}
+.chip{white-space:normal;max-width:100%;min-height:44px}
+.opt,.btn,.chip,.ans-chip,.qty button{touch-action:manipulation}
+@media (max-width:900px){
+
+  header .bar{height:auto;padding:6px 0 10px}
+  .langs{flex:1 1 100%;justify-content:space-between;margin-left:0}
+  .styles{flex:1 1 100%;justify-content:flex-start}
+  .answers{padding:8px var(--pad) 10px;gap:8px}
+  .qty button,.qty input{min-width:44px;min-height:48px}
+}
+.styles a,.prices-link{min-height:44px;display:inline-flex;align-items:center}
+.brand{max-width:100%;overflow-wrap:anywhere}
+footer .copy{margin-top:8px;font-size:12px;opacity:.9}
+
+@media (max-width:900px){
+  .qfoot{flex-wrap:wrap;max-width:100%}
+  .qfoot .btn{min-width:0;max-width:100%;white-space:normal}
+  .qfoot #qnext{min-width:0;flex:1 1 auto}
+  .ans-chip,.chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step,.qbody,#res{max-width:100%;min-width:0}
+}
+@media (max-width:700px){
+  .tiers{grid-template-columns:1fr}
+}
+
+
+.ck{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.ck .ck-k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent,var(--gold2,var(--bx2,#C8964A)));margin-bottom:6px}
+.ck h4{font-size:17px;margin:0 0 6px;line-height:1.2}
+.ck .ck-ing,.ck .ck-st{font-size:13.5px;color:var(--mute);line-height:1.45;margin:0 0 4px}
+.resp{font-size:12.5px;color:var(--mute);margin-top:18px;letter-spacing:.02em;max-width:42em;line-height:1.45}
+footer .resp{margin-top:8px;font-size:12px}
+
+.note-ex,.adapt-note{max-width:52em;font-size:14px;line-height:1.5;margin:6px 0 14px;opacity:.85}
+.adapt-note{font-style:italic}
+.rc.is-alt .m{background:transparent!important;color:inherit!important;border:1px dashed currentColor}
+.rc.is-alt .why{opacity:.8}
+.real-note{font-size:13px;opacity:.8;margin:-8px 0 18px;max-width:52em}
+</style>
+</head>
+<body data-i18n-title="meta.title.style2">
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../" data-brand data-i18n="shop.name">Uw Drankhuis</a>
+    <nav class="styles"><a href="../" data-i18n="demo.back">← 3 voorbeelden</a></nav>
+    <nav class="langs" data-i18n-aria="nav.lang" aria-label="Taal">
+      <button type="button" data-lang="nl" aria-pressed="true">NL</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro" id="intro">
+    <div class="wrap intro-inner">
+      <p class="kicker" data-i18n="intro.kicker">Smaakquiz</p>
+      <h1 data-i18n-html="intro.title">Vind in <em>één minuut</em> de drank die bij je past</h1>
+      <button class="btn" id="start" type="button" data-i18n="intro.start">Start de keuzehulp</button>
+      <p class="resp" data-i18n="resp.long">Geniet met mate. Alcoholmisbruik schaadt de gezondheid. Verboden onder de 18 jaar.</p>
+    </div>
+  </section>
+
+  <section class="quiz" id="quiz" hidden>
+    <div class="qhead">
+      <span class="tt" id="qtitle" data-i18n="quiz.title">Help mij kiezen</span>
+      <button class="restart" id="qreset" type="button" data-i18n="quiz.reset">Opnieuw</button>
+    </div>
+    <div class="answers" id="answers" hidden></div>
+    <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+    <div class="qbody">
+
+      <div class="step" data-s="occ">
+        <span class="stepn">Stap 1 van 5 · Gelegenheid</span>
+        <h2 data-i18n="q.occ.h">Waarvoor is de drank?</h2>
+        <p class="hint" data-i18n="q.occ.hint">Kies er één.</p>
+        <div class="opts c3" data-q="occ" data-single>
+          <button class="opt" type="button" data-v="aperitief"><span data-i18n="opt.occ.aperitief">Aperitief</span><small data-i18n="opt.occ.aperitief.hint">Fris om mee te beginnen</small></button>
+          <button class="opt" type="button" data-v="digestief"><span data-i18n="opt.occ.digestief">Digestief</span><small data-i18n="opt.occ.digestief.hint">Na het eten, om bij na te praten</small></button>
+          <button class="opt" type="button" data-v="feest"><span data-i18n="opt.occ.feest">Feest</span><small data-i18n="opt.occ.feest.hint">Voor een groter gezelschap</small></button>
+          <button class="opt" type="button" data-v="cadeau"><span data-i18n="opt.occ.cadeau">Cadeau</span><small data-i18n="opt.occ.cadeau.hint">Een fles om te verrassen</small></button>
+          <button class="opt" type="button" data-v="avond"><span data-i18n="opt.occ.avond">Rustige avond</span><small data-i18n="opt.occ.avond.hint">Puur, in een comfortabele stoel</small></button>
+        </div>
+      </div>
+      <div class="step" data-s="serve">
+        <span class="stepn">Stap 2 van 5 · Serveerwijze</span>
+        <h2 data-i18n="q.serve.h">Hoe drink je het liefst?</h2>
+        <p class="hint" data-i18n="q.serve.hint">Kies er één.</p>
+        <div class="opts" data-q="serve" data-single>
+          <button class="opt" type="button" data-v="puur"><span data-i18n="opt.serve.puur">Puur / on the rocks</span><small data-i18n="opt.serve.puur.hint">Neat of met een ijsblokje</small></button>
+          <button class="opt" type="button" data-v="cocktail"><span data-i18n="opt.serve.cocktail">Cocktail</span><small data-i18n="opt.serve.cocktail.hint">Geschud of geroerd, in een glas</small></button>
+          <button class="opt" type="button" data-v="longdrink"><span data-i18n="opt.serve.longdrink">Longdrink / mixer</span><small data-i18n="opt.serve.longdrink.hint">Met tonic, soda of ginger beer</small></button>
+          <button class="opt" type="button" data-v="any"><span data-i18n="opt.serve.any">Geen voorkeur</span><small data-i18n="opt.serve.any.hint">Laat je verrassen</small></button>
+        </div>
+      </div>
+      <div class="step" data-s="type">
+        <span class="stepn">Stap 3 van 5 · Basisdrank</span>
+        <h2 data-i18n="q.type.h">Welke basisdrank?</h2>
+        <p class="hint" data-i18n="q.type.hint">Meerdere keuzes mogelijk — of laat je verrassen.</p>
+        <div class="opts" data-q="type">
+          <button class="opt" type="button" data-v="klassiek"><span data-i18n="opt.type.klassiek">Klassiek droog</span></button>
+          <button class="opt" type="button" data-v="modern"><span data-i18n="opt.type.modern">Modern & botanisch</span></button>
+          <button class="opt" type="button" data-v="gerijpt"><span data-i18n="opt.type.gerijpt">Zoet of vatgerijpt</span></button>
+          <button class="opt" type="button" data-v="any"><span data-i18n="opt.type.any">Geen voorkeur</span></button>
+        </div>
+      </div>
+      <div class="step" data-s="taste">
+        <span class="stepn">Stap 4 van 5 · Smaakprofiel</span>
+        <h2 data-i18n="q.taste.h">Welk smaakprofiel zoek je?</h2>
+        <p class="hint" data-i18n="q.taste.hint">Meerdere keuzes mogelijk. Sla gerust over.</p>
+        <div class="opts c3" data-q="taste">
+          <button class="opt" type="button" data-v="zoet"><span data-i18n="opt.taste.zoet">Zoet / fruitig</span><small data-i18n="opt.taste.zoet.hint">Rond, zacht en fruitig</small></button>
+          <button class="opt" type="button" data-v="citrus"><span data-i18n="opt.taste.citrus">Fris / citrus</span><small data-i18n="opt.taste.citrus.hint">Helder, zurig en levendig</small></button>
+          <button class="opt" type="button" data-v="bitter"><span data-i18n="opt.taste.bitter">Bitter / kruidig</span><small data-i18n="opt.taste.bitter.hint">Kruiden, bitters en botanicals</small></button>
+          <button class="opt" type="button" data-v="rook"><span data-i18n="opt.taste.rook">Rokerig / pittig</span><small data-i18n="opt.taste.rook.hint">Turf, rook of peper</small></button>
+        </div>
+      </div>
+      <div class="step" data-s="strength">
+        <span class="stepn">Stap 5 van 5 · Sterkte</span>
+        <h2 data-i18n="q.strength.h">Hoe krachtig mag het zijn?</h2>
+        <p class="hint" data-i18n="q.strength.hint">Kies er één.</p>
+        <div class="opts c3" data-q="strength" data-single>
+          <button class="opt" type="button" data-v="licht"><span data-i18n="opt.strength.licht">Licht / lager alcohol</span><small data-i18n="opt.strength.licht.hint">Likeuren en toegankelijke dranken</small></button>
+          <button class="opt" type="button" data-v="midden"><span data-i18n="opt.strength.midden">Klassieke sterkte</span><small data-i18n="opt.strength.midden.hint">Een standaard fles, rond 40%</small></button>
+          <button class="opt" type="button" data-v="sterk"><span data-i18n="opt.strength.sterk">Krachtig</span><small data-i18n="opt.strength.sterk.hint">Vatsterkte of overproof</small></button>
+        </div>
+      </div>
+
+      <div class="step" data-s="result">
+        <span class="stepn">Jouw selectie</span>
+        <h2 data-i18n="q.result.h">Deze flessen passen bij jou</h2>
+        <p class="real-note" data-i18n="note.real">Echte voorbeeldflessen, indicatieve prijzen.</p>
+        <div class="tiers" id="res"></div>
+      </div>
+      <div class="step" data-s="order">
+        <span class="stepn">Bestellen</span>
+        <h2 id="otitle" data-i18n="q.order.h">Jouw gegevens</h2>
+        <p class="hint" id="ohint">Kies per fles het aantal. We bevestigen beschikbaarheid, prijs en levering persoonlijk. In deze demo opent de aanvraag als e-mail naar <span data-email>info@uwdrankhuis.be</span>.</p>
+        <div id="order-qtys" class="order-qtys"></div>
+        <div class="form">
+          <label><span data-i18n="form.name">Naam</span><input id="f_name" placeholder="Voor- en achternaam" data-i18n-placeholder="form.name.ph" autocomplete="name"></label>
+          <label><span data-i18n="form.email">E-mail</span><input id="f_mail" type="email" placeholder="naam@voorbeeld.be" data-i18n-placeholder="form.email.ph" autocomplete="email"></label>
+          <label><span data-i18n="form.phone">Telefoon</span><input id="f_tel" placeholder="+32 …" autocomplete="tel"></label>
+          <label><span data-i18n="form.delivery">Levering</span><select id="f_lev"><option data-i18n="form.del.ship">Levering (in overleg)</option><option data-i18n="form.del.pickup">Afhalen (in overleg)</option></select></label>
+          <label class="full"><span data-i18n="form.note">Opmerking</span><textarea id="f_note" rows="3" placeholder="Gewenste leverdatum, gelegenheid, vragen…" data-i18n-placeholder="form.note.ph"></textarea></label>
+        </div>
+        <div class="sum" id="sum"></div>
+      </div>
+      <div class="step" data-s="thanks">
+        <div class="thanks">
+          <div class="tick">✓</div>
+          <h2 data-i18n="thanks.h">Bedankt!</h2>
+          <p id="tmsg">Je aanvraag is goed ontvangen. Uw Drankhuis neemt snel contact met je op om je bestelling te bevestigen.</p>
+          <a class="btn" id="mailto" href="#" data-i18n="thanks.mailto">Open als e-mail</a>
+        </div>
+      </div>
+    </div>
+    <div class="qfoot">
+      <button class="btn ol" id="qback" type="button" data-i18n="quiz.back">← Vorige</button>
+      <button class="skip" id="qskip" type="button" data-i18n="quiz.skip">Overslaan</button>
+      <button class="btn" id="qnext" type="button" data-i18n="quiz.next">Volgende →</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-i18n="footer">Demo · smaakquiz voor slijterijen en bars — uw eigen assortiment, logo en kleuren mogelijk</p>
+    <p class="resp" data-i18n="resp.short">Geniet met mate. 18+</p>
+    <p class="copy" data-i18n="footer.copyright">© 2026 Egbert Meseure. Alle rechten voorbehouden.</p>
+  </div>
+</footer>
+<script src="spirits.js?v=20261222c"></script>
+<script src="i18n.js?v=20261222c"></script>
+<script src="demo-i18n.js?v=20261222c"></script>
+<script src="quiz.js?v=20261222c"></script>
+
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Egbert Meseure. All rights reserved. -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Smaakquiz — 3 voorbeelden</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1ec;color:#1d1b18;font:16px/1.5 Jost,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;justify-content:flex-end;padding-top:18px}
+.langs{display:flex;gap:4px}
+.langs button{font:inherit;font-size:13px;border:0;background:none;padding:8px 10px;min-height:40px;cursor:pointer;color:#6b655c;border-radius:6px}
+.langs button[aria-pressed="true"]{background:#1d1b18;color:#fff}
+h1{font:400 clamp(40px,6vw,72px)/1.05 "Instrument Serif",serif;margin:28px 0 12px}
+.sub{font-size:18px;color:#4a453e;max-width:40em;margin:0 0 36px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.06);transition:transform .15s,box-shadow .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 14px 34px rgba(0,0,0,.12)}
+a.card img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:top}
+.card .tx{padding:18px 20px 20px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.card b{font:400 30px/1.1 "Instrument Serif",serif}
+.card span{font-size:14px;color:#6b655c}
+footer{margin:56px 0 28px;font-size:13px;color:#6b655c}
+footer p{margin:4px 0}
+@media (max-width:820px){.cards{grid-template-columns:1fr}.sub{font-size:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav class="langs" aria-label="Taal">
+    <button type="button" data-lang="nl">NL</button><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="de">DE</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <h1 data-t="title">Smaakquiz — drie voorbeelden</h1>
+  <p class="sub" data-t="sub">Vragen, dranken, talen en stijl zijn allemaal aan te passen.</p>
+  <div class="cards">
+    <a class="card" href="wijn/"><img src="img/wijn.jpg" alt="" width="900" height="600"><div class="tx"><b data-t="wine">Wijn</b><span data-t="wine.s">Klassiek</span></div></a>
+    <a class="card" href="whisky/"><img src="img/whisky.jpg" alt="" width="900" height="600"><div class="tx"><b>Whisky</b><span data-t="whisky.s">Bar</span></div></a>
+    <a class="card" href="gin/"><img src="img/gin.jpg" alt="" width="900" height="600"><div class="tx"><b>Gin</b><span data-t="gin.s">Licht &amp; modern</span></div></a>
+  </div>
+</main>
+<footer class="wrap">
+  <p data-t="resp">Geniet met mate. 18+</p>
+  <p data-t="copy">© 2026 Egbert Meseure. Alle rechten voorbehouden.</p>
+</footer>
+<script>
+/* Teksten van de startpagina in 5 talen. */
+const T = {
+  nl: { title: 'Smaakquiz — drie voorbeelden', sub: 'Vragen, dranken, talen en stijl zijn allemaal aan te passen.', wine: 'Wijn', 'wine.s': 'Klassiek', 'whisky.s': 'Bar', 'gin.s': 'Licht & modern', resp: 'Geniet met mate. 18+', copy: '© 2026 Egbert Meseure. Alle rechten voorbehouden.' },
+  fr: { title: 'Quiz de goût — trois exemples', sub: 'Questions, boissons, langues et style sont entièrement adaptables.', wine: 'Vin', 'wine.s': 'Classique', 'whisky.s': 'Bar', 'gin.s': 'Clair & moderne', resp: 'À consommer avec modération. 18+', copy: '© 2026 Egbert Meseure. Tous droits réservés.' },
+  en: { title: 'Taste quiz — three examples', sub: 'Questions, drinks, languages and style can all be adapted.', wine: 'Wine', 'wine.s': 'Classic', 'whisky.s': 'Bar', 'gin.s': 'Light & modern', resp: 'Enjoy responsibly. 18+', copy: '© 2026 Egbert Meseure. All rights reserved.' },
+  es: { title: 'Quiz de sabor — tres ejemplos', sub: 'Preguntas, bebidas, idiomas y estilo se pueden adaptar.', wine: 'Vino', 'wine.s': 'Clásico', 'whisky.s': 'Bar', 'gin.s': 'Claro y moderno', resp: 'Disfruta con moderación. +18', copy: '© 2026 Egbert Meseure. Todos los derechos reservados.' },
+  de: { title: 'Geschmacksquiz — drei Beispiele', sub: 'Fragen, Getränke, Sprachen und Stil lassen sich anpassen.', wine: 'Wein', 'wine.s': 'Klassisch', 'whisky.s': 'Bar', 'gin.s': 'Hell & modern', resp: 'Genieße mit Maß. 18+', copy: '© 2026 Egbert Meseure. Alle Rechte vorbehalten.' }
+};
+function setLang(l) {
+  if (!T[l]) l = 'nl';
+  document.documentElement.lang = l;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[l][el.dataset.t]; });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  document.querySelectorAll('a.card').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
+  try { localStorage.setItem('lang', l); } catch (e) {}
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  setLang(b.dataset.lang); history.replaceState(null, '', '?lang=' + b.dataset.lang);
+}));
+const q = new URLSearchParams(location.search).get('lang');
+let saved = null; try { saved = localStorage.getItem('lang'); } catch (e) {}
+setLang(q || saved || (navigator.language || 'nl').slice(0, 2));
+</script>
+</body>
+</html>

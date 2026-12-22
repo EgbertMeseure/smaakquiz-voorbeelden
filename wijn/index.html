@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Egbert Meseure. All rights reserved. -->
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smaakquiz wijn — voorbeeld</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#F3E6C9;--bg2:#EAD9B3;--paper:#F8F0DC;--ink:#2C1810;--mute:#6A5344;
+  --gold:#B08D3E;--gold2:#8C6B28;--line:rgba(44,24,16,.22);--accent:#8C6B28;
+  --serif:'Cormorant Garamond','Palatino Linotype','Times New Roman',serif;
+  --sans:'Source Serif 4','Georgia',serif;
+  --pad:clamp(20px,4.5vw,64px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:flex;flex-direction:column;
+  background-image:radial-gradient(rgba(44,24,16,.03) 1px,transparent 1px);
+  background-size:7px 7px}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer}
+.wrap{padding:0 var(--pad);max-width:1180px;margin:0 auto;width:100%}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--ink);color:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:13px 26px;font-family:var(--serif);font-size:16px;letter-spacing:.12em;text-transform:uppercase;transition:.2s}
+.btn:hover{background:var(--gold2);border-color:var(--gold2)}
+.btn.ol{background:transparent;color:var(--ink);border-color:var(--gold)}
+.btn.ol:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+header{background:transparent;border-bottom:1px solid var(--gold);position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+header .bar{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{font-family:var(--serif);font-style:italic;font-size:24px;letter-spacing:.02em}
+.styles{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:flex-end}
+.styles-lbl,.styles a{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.styles a:hover,.styles a.on{color:var(--gold2)}
+.styles a.on{border-bottom:1px solid var(--gold);padding-bottom:2px}
+.styles .prices-link{margin-left:8px;padding-left:16px;border-left:1px solid var(--gold)}
+
+.intro{flex:1;display:flex;align-items:center;min-height:calc(100vh - 64px - 68px)}
+.intro-inner{padding:72px 0 88px;max-width:740px;margin:0 auto;text-align:center}
+.kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold2);margin-bottom:18px}
+.kicker:after,.kicker:before{content:" · "}
+.intro h1{font-family:var(--serif);font-weight:500;line-height:1.08;font-size:clamp(42px,7vw,72px);letter-spacing:-.01em}
+.intro h1 em{font-style:italic;color:var(--gold2)}
+.intro .lead{color:var(--mute);font-size:18px;margin:22px auto 8px;max-width:34em}
+.intro .lead:after{content:"";display:block;width:72px;height:1px;background:var(--gold);margin:32px auto}
+.intro .btn{margin-top:8px}
+
+.quiz{flex:1;display:flex;flex-direction:column}
+.qhead{display:flex;align-items:center;justify-content:space-between;padding:10px var(--pad);max-width:1180px;margin:0 auto;width:100%;border-bottom:1px solid var(--gold)}
+.qhead .tt{font-family:var(--serif);font-style:italic;font-size:22px}
+.restart{background:none;border:0;color:var(--gold2);padding:8px 0;font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.restart:hover{color:var(--ink)}
+.prog{height:2px;background:var(--bg2)}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .35s}
+.qbody{padding:44px var(--pad) 32px;max-width:1180px;margin:0 auto;width:100%;flex:1}
+.stepn{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold2)}
+.qbody h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5.5vw,56px);line-height:1.1;margin:12px 0 10px}
+.qbody .hint{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--mute);margin-bottom:28px}
+.step{display:none}.step.on{display:block;animation:fi .35s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.opts.c3{grid-template-columns:repeat(3,1fr)}
+.opts.c2{grid-template-columns:1fr 1fr;max-width:640px}
+.opt{border:1px solid var(--line);border-radius:2px;padding:22px 20px;text-align:left;background:var(--paper);font-family:var(--serif);font-size:22px;color:var(--ink);display:flex;flex-direction:column;gap:8px;min-height:118px;box-shadow:0 1px 0 rgba(176,141,62,.15)}
+.opt small{font-family:var(--sans);font-size:14.5px;color:var(--mute);line-height:1.4}
+.opt .ic{font-size:18px}
+.ic-rood{color:#7A1F2B}.ic-wit{color:#C4B44A}.ic-rose{color:#E3A1AA}.ic-bubbels{color:#C7A85A}.ic-zoet{color:#B8863A}
+.opt:hover{border-color:var(--gold)}
+.opt.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.opt.sel small{color:#d9c7a8}
+
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid var(--gold);border-radius:2px;padding:9px 18px;background:transparent;font-size:14px;color:var(--ink);letter-spacing:.04em}
+.chip:hover{background:var(--bg2)}
+.chip.sel{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.sub2{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold2);margin:34px 0 14px}
+
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;align-items:center;margin:0 0 24px;max-width:680px}
+.sl span{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sl span:last-child{text-align:right}
+.sl input{width:100%;accent-color:var(--gold2);height:28px;grid-column:1/-1}
+
+.qty{display:flex;align-items:center;border:1px solid var(--gold);width:max-content;background:var(--paper)}
+.qty button{width:48px;height:48px;border:0;background:transparent;font-size:20px;color:var(--ink)}
+.qty button:hover{background:var(--bg2)}
+.qty input{width:70px;height:48px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);background:transparent;text-align:center;font:500 20px var(--serif);color:var(--ink)}
+
+.qfoot{display:flex;justify-content:space-between;align-items:center;padding:18px var(--pad) 28px;max-width:1180px;margin:0 auto;width:100%;gap:12px;border-top:1px solid var(--gold)}
+.qfoot .skip{color:var(--mute);font-size:12px;letter-spacing:.16em;text-transform:uppercase;background:none;border:0;border-bottom:1px solid currentColor;padding:6px 0}
+.qfoot .skip:hover{color:var(--ink)}
+
+.res,.tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tier{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tier-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--gold)}
+.tier-head h3{font-family:var(--serif);font-weight:500;font-size:24px}
+.tier-head span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2)}
+.tier-empty,.tier-more{font-size:14px;color:var(--mute);font-family:var(--serif);font-style:italic}
+.tiers .rc .pic{height:150px}
+.tiers .rc .pic img,.tiers .rc .pic svg{height:125px}
+.tiers .rc h3{font-size:22px}
+.opt .cnt,.chip .cnt{display:block;font-family:var(--sans);font-size:13px;color:var(--mute);margin-top:4px}
+.opt.sel .cnt{color:#d9c7a8}
+.chip .cnt{display:inline;margin:0 0 0 6px}
+.order-qtys{max-width:760px;margin:0 0 26px}
+.ow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ow-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ow-info strong{font-family:var(--serif);font-size:22px;font-weight:500}
+.ow-info span{font-size:13px;color:var(--mute)}
+.ow-empty{color:var(--mute)}
+
+.rc{position:relative;padding:18px 18px 22px;border:1px solid var(--line);background:var(--paper)}
+.rc.best{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.rc .m{position:absolute;right:14px;top:14px;background:var(--ink);color:var(--paper);font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px;z-index:1}
+.rc .pic{height:210px;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 50%,#F8F0DC,#E4D0A4);margin-bottom:16px;border:1px solid rgba(176,141,62,.25)}
+.rc .pic img,.rc .pic svg{height:180px;width:auto;filter:drop-shadow(0 12px 12px rgba(44,24,16,.25))}
+.rc h3{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.1}
+.rc .pr{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:8px 0 6px;line-height:1.5}
+.rc .pr .ex{display:inline-block;border:1px solid var(--gold);color:var(--gold2);padding:1px 7px;margin-right:8px;letter-spacing:.14em;font-size:10px}
+.rc .price{font-size:14px;letter-spacing:.08em;margin-bottom:8px}
+.rc p{font-size:15px;color:var(--mute);line-height:1.55}
+.rc .why{margin-top:14px;font-family:var(--serif);font-style:italic;font-size:19px;color:var(--gold2);line-height:1.35}
+
+.form{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;max-width:760px}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.form input,.form textarea,.form select{border:0;border-bottom:1px solid var(--gold);border-radius:0;background:transparent;padding:10px 0;font:400 17px var(--sans);color:var(--ink);outline:none}
+.form input:focus,.form textarea:focus,.form select:focus{border-bottom-color:var(--ink)}
+.form .full{grid-column:1/-1}
+.sum{background:var(--paper);padding:20px 24px;font-size:15px;color:var(--mute);margin-top:26px;line-height:1.65;border:1px solid var(--gold);max-width:760px}
+.sum b{color:var(--ink)}
+.thanks{text-align:center;padding:48px 0}
+.thanks .tick{width:84px;height:84px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);font-size:36px;display:grid;place-items:center;margin:0 auto 22px;background:var(--paper)}
+.thanks h2{font-family:var(--serif);font-size:clamp(48px,8vw,72px);font-weight:500}
+.thanks p{color:var(--mute);max-width:520px;margin:12px auto 26px;font-family:var(--serif);font-style:italic;font-size:22px}
+
+footer{border-top:1px solid var(--gold);color:var(--mute);padding:22px 0;margin-top:auto}
+footer p{font-size:13px;text-align:center;letter-spacing:.04em}
+
+@media (max-width:900px){
+  header .bar{height:56px}
+  .brand{font-size:20px}
+  .styles-lbl{display:none}
+  .intro-inner{padding:48px 0 64px}
+  .intro h1{font-size:clamp(36px,12vw,56px)}
+  .qbody{padding:28px var(--pad) 28px}
+  .qbody h2{font-size:clamp(30px,9vw,44px)}
+  .qbody .hint{font-size:19px}
+  .opts,.opts.c3,.opts.c2{grid-template-columns:repeat(2,1fr);max-width:none}
+  .opt{min-height:100px;padding:16px;font-size:20px}
+  .sl input{height:44px}
+  .qty button,.qty input{height:52px}
+  .res,.tiers{grid-template-columns:1fr}
+  .ow{flex-wrap:wrap}
+  .form{grid-template-columns:1fr}
+  .qfoot{padding:12px var(--pad) calc(14px + env(safe-area-inset-bottom));position:sticky;bottom:0;background:var(--bg)}
+  .qfoot .btn{min-height:48px;font-size:14px;letter-spacing:.1em}
+  .qfoot #qnext{flex:1}
+}
+@media (max-width:420px){
+  .opts,.opts.c3,.opts.c2{grid-template-columns:1fr}
+  .opt{min-height:76px}
+}
+
+
+html.shot-full,html.shot-full body{min-height:0!important;height:auto!important}
+html.shot-full .intro,html.shot-full .quiz{min-height:0!important}
+html.shot-full footer{margin-top:0!important}
+html.shot-full .qfoot{position:static!important}
+
+@media (min-width:701px) and (max-width:1100px){
+  .res,.tiers{grid-template-columns:repeat(2,1fr)}
+}
+
+html,body{overflow-x:hidden;max-width:100%}
+header .bar{flex-wrap:wrap;height:auto;min-height:64px;padding:8px 0;gap:8px 16px}
+.langs{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
+.langs button{min-width:44px;min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--mute);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-family:inherit}
+.langs button.on,.langs button[aria-pressed="true"]{color:var(--gold2);box-shadow:inset 0 -1px 0 var(--gold)}
+.langs button:hover{color:var(--gold2)}
+.answers{display:flex;flex-wrap:wrap;gap:8px;padding:10px var(--pad);border-bottom:1px solid var(--gold)}
+.answers[hidden]{display:none!important}
+.ans-chip{min-height:44px;padding:8px 14px;border:1px solid var(--gold);background:var(--paper);color:var(--ink);font-size:14px;font-family:var(--serif);max-width:100%}
+.ans-chip:hover{border-color:var(--ink)}
+.chip{white-space:normal;max-width:100%;min-height:44px}
+.opt,.btn,.chip,.ans-chip,.qty button{touch-action:manipulation}
+@media (max-width:900px){
+
+  header .bar{height:auto;padding:6px 0 10px}
+  .langs{flex:1 1 100%;justify-content:space-between;margin-left:0}
+  .styles{flex:1 1 100%;justify-content:flex-start}
+  .answers{padding:8px var(--pad) 10px;gap:8px}
+  .qty button,.qty input{min-width:44px;min-height:48px}
+}
+.styles a,.prices-link{min-height:44px;display:inline-flex;align-items:center}
+.brand{max-width:100%;overflow-wrap:anywhere}
+footer .copy{margin-top:8px;font-size:12px;opacity:.9}
+
+@media (max-width:900px){
+  .qfoot{flex-wrap:wrap;max-width:100%}
+  .qfoot .btn{min-width:0;max-width:100%;white-space:normal}
+  .qfoot #qnext{min-width:0;flex:1 1 auto}
+  .ans-chip,.chip{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  .step,.qbody,#res{max-width:100%;min-width:0}
+}
+@media (max-width:700px){
+  .tiers{grid-template-columns:1fr}
+}
+.note-ex,.adapt-note{max-width:52em;font-size:14px;line-height:1.5;margin:6px 0 14px;opacity:.85}
+.adapt-note{font-style:italic}
+.rc.is-alt .m{background:transparent!important;color:inherit!important;border:1px dashed currentColor}
+.rc.is-alt .why{opacity:.8}
+</style>
+</head>
+<body data-i18n-title="meta.title.style3">
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="../" data-brand data-i18n="shop.name">Uw Wijnhuis</a>
+    <nav class="styles"><a href="../" data-i18n="demo.back">← 3 voorbeelden</a></nav>
+    <nav class="langs" data-i18n-aria="nav.lang" aria-label="Taal">
+      <button type="button" data-lang="nl" aria-pressed="true">NL</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="intro" id="intro">
+    <div class="wrap intro-inner">
+      <p class="kicker" data-i18n="intro.kicker">Smaakquiz</p>
+      <h1 data-i18n-html="intro.title">Vind in <em>één minuut</em> de wijn die bij je past</h1>
+      <button class="btn" id="start" type="button" data-i18n="intro.start">Start de keuzehulp</button>
+    </div>
+  </section>
+
+  <section class="quiz" id="quiz" hidden>
+    <div class="qhead">
+      <span class="tt" id="qtitle" data-i18n="quiz.title">Help mij kiezen</span>
+      <button class="restart" id="qreset" type="button" data-i18n="quiz.reset">Opnieuw</button>
+    </div>
+    <div class="answers" id="answers" hidden></div>
+    <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+    <div class="qbody">
+      <div class="step" data-s="occ">
+        <span class="stepn">Stap 1 van 5 · Gelegenheid</span>
+        <h2 data-i18n="q.occ.h">Waarvoor is de wijn?</h2>
+        <p class="hint" data-i18n="q.occ.hint">Kies er één.</p>
+        <div class="opts" data-q="occ" data-single>
+          <button class="opt" type="button" data-v="aperitief"><span data-i18n="opt.occ.aperitief">Aperitief</span><small data-i18n="opt.occ.aperitief.hint">Fris om mee te beginnen</small></button>
+          <button class="opt" type="button" data-v="diner"><span data-i18n="opt.occ.diner">Diner</span><small data-i18n="opt.occ.diner.hint">Bij een mooi gerecht</small></button>
+          <button class="opt" type="button" data-v="cadeau"><span data-i18n="opt.occ.cadeau">Cadeau</span><small data-i18n="opt.occ.cadeau.hint">Een fles om te verrassen</small></button>
+          <button class="opt" type="button" data-v="feest"><span data-i18n="opt.occ.feest">Feest</span><small data-i18n="opt.occ.feest.hint">Voor een groter gezelschap</small></button>
+        </div>
+      </div>
+      <div class="step" data-s="food">
+        <span class="stepn">Stap 2 van 5 · Gerecht</span>
+        <h2 data-i18n="q.food.h">Wat staat er op tafel?</h2>
+        <p class="hint" data-i18n="q.food.hint">Meerdere keuzes mogelijk.</p>
+        <div class="opts c3" data-q="food">
+          <button class="opt" type="button" data-v="vis"><span data-i18n="opt.food.vis">Vis &amp; zeevruchten</span></button>
+          <button class="opt" type="button" data-v="vlees"><span data-i18n="opt.food.vlees">Vlees</span></button>
+          <button class="opt" type="button" data-v="wild"><span data-i18n="opt.food.wild">Wild &amp; stoofvlees</span></button>
+          <button class="opt" type="button" data-v="kaas"><span data-i18n="opt.food.kaas">Kaas</span></button>
+          <button class="opt" type="button" data-v="veg"><span data-i18n="opt.food.veg">Vegetarisch</span></button>
+          <button class="opt" type="button" data-v="dessert"><span data-i18n="opt.food.dessert">Dessert / zonder eten</span></button>
+        </div>
+      </div>
+      <div class="step" data-s="color">
+        <span class="stepn">Stap 3 van 5 · Kleur</span>
+        <h2 data-i18n="q.color.h">Welke kleur?</h2>
+        <p class="hint" data-i18n="q.color.hint">Meerdere keuzes mogelijk — of laat je verrassen.</p>
+        <div class="opts c3" data-q="color">
+          <button class="opt" type="button" data-v="rood"><span class="ic ic-rood">●</span><span data-i18n="opt.color.rood">Rood</span></button>
+          <button class="opt" type="button" data-v="wit"><span class="ic ic-wit">●</span><span data-i18n="opt.color.wit">Wit</span></button>
+          <button class="opt" type="button" data-v="rose"><span class="ic ic-rose">●</span><span data-i18n="opt.color.rose">Rosé</span></button>
+          <button class="opt" type="button" data-v="bubbels"><span class="ic ic-bubbels">●</span><span data-i18n="opt.color.bubbels">Bubbels</span></button>
+          <button class="opt" type="button" data-v="zoet"><span class="ic ic-zoet">●</span><span data-i18n="opt.color.zoet">Zoet</span></button>
+          <button class="opt" type="button" data-v="any"><span class="ic">✦</span><span data-i18n="opt.color.any">Verras me</span></button>
+        </div>
+      </div>
+      <div class="step" data-s="taste">
+        <span class="stepn">Stap 4 van 5 · Smaakprofiel</span>
+        <h2 data-i18n="q.taste.h">Hoe proef je het liefst?</h2>
+        <p class="hint" data-i18n="q.taste.hint">Schuif naar je voorkeur.</p>
+        <div class="sl"><span data-i18n="taste.fresh">Fris &amp; mineraal</span><input type="range" min="0" max="100" value="50" data-t="round"><span data-i18n="taste.round">Rond &amp; vol</span></div>
+        <div class="sl"><span data-i18n="taste.light">Licht</span><input type="range" min="0" max="100" value="50" data-t="body"><span data-i18n="taste.full">Krachtig</span></div>
+        <div class="sl"><span data-i18n="taste.fruit">Fruitig</span><input type="range" min="0" max="100" value="50" data-t="earthy"><span data-i18n="taste.earthy">Aards &amp; kruidig</span></div>
+        <div class="sl"><span data-i18n="taste.dry">Droog</span><input type="range" min="0" max="100" value="20" data-t="sweet"><span data-i18n="taste.soft">Zacht</span></div>
+      </div>
+      <div class="step" data-s="region">
+        <span class="stepn">Stap 5 van 5 · Streek &amp; stijl</span>
+        <h2 data-i18n="q.region.h">Favoriete streken of druiven?</h2>
+        <p class="hint" data-i18n="q.region.hint">Optioneel — sla gerust over.</p>
+        <div class="chips" id="region-chips" data-q="region"></div>
+        <div class="sub2" data-i18n="q.style.h">Jouw stijl</div>
+        <div class="opts c2" data-q="style" data-single>
+          <button class="opt" type="button" data-v="classic"><span data-i18n="opt.style.classic">Klassiek</span><small data-i18n="opt.style.classic.hint">Grote namen en bekende appellaties</small></button>
+          <button class="opt" type="button" data-v="adv"><span data-i18n="opt.style.adv">Avontuurlijk</span><small data-i18n="opt.style.adv.hint">Vergeten streken, jonge wijnmakers</small></button>
+        </div>
+      </div>
+      <div class="step" data-s="result">
+        <span class="stepn">Jouw selectie</span>
+        <h2 data-i18n="q.result.h">Deze wijnen passen bij jou</h2>
+        <p class="note-ex" data-i18n="demo.note">Echte voorbeeldwijnen, indicatieve prijzen.</p>
+        <div class="tiers" id="res"></div>
+      </div>
+      <div class="step" data-s="order">
+        <span class="stepn">Bestellen</span>
+        <h2 id="otitle" data-i18n="q.order.h">Jouw gegevens</h2>
+        <p class="hint" id="ohint">Kies per wijn het aantal flessen. We bevestigen beschikbaarheid, prijs en levering persoonlijk. In deze demo opent de aanvraag als e-mail naar <span data-email>info@uwwijnhuis.be</span>.</p>
+        <div id="order-qtys" class="order-qtys"></div>
+        <div class="form">
+          <label><span data-i18n="form.name">Naam</span><input id="f_name" placeholder="Voor- en achternaam" data-i18n-placeholder="form.name.ph" autocomplete="name"></label>
+          <label><span data-i18n="form.email">E-mail</span><input id="f_mail" type="email" placeholder="naam@voorbeeld.be" data-i18n-placeholder="form.email.ph" autocomplete="email"></label>
+          <label><span data-i18n="form.phone">Telefoon</span><input id="f_tel" placeholder="+32 …" autocomplete="tel"></label>
+          <label><span data-i18n="form.delivery">Levering</span><select id="f_lev"><option data-i18n="form.del.ship">Levering (in overleg)</option><option data-i18n="form.del.pickup">Afhalen (in overleg)</option></select></label>
+          <label class="full"><span data-i18n="form.note">Opmerking</span><textarea id="f_note" rows="3" placeholder="Gewenste leverdatum, gelegenheid, vragen…" data-i18n-placeholder="form.note.ph"></textarea></label>
+        </div>
+        <div class="sum" id="sum"></div>
+      </div>
+      <div class="step" data-s="thanks">
+        <div class="thanks">
+          <div class="tick">✓</div>
+          <h2 data-i18n="thanks.h">Bedankt!</h2>
+          <p id="tmsg">Je aanvraag is goed ontvangen. Uw Wijnhuis neemt snel contact met je op om je bestelling te bevestigen.</p>
+          <a class="btn" id="mailto" href="#" data-i18n="thanks.mailto">Open als e-mail</a>
+        </div>
+      </div>
+    </div>
+    <div class="qfoot">
+      <button class="btn ol" id="qback" type="button" data-i18n="quiz.back">← Vorige</button>
+      <button class="skip" id="qskip" type="button" data-i18n="quiz.skip">Overslaan</button>
+      <button class="btn" id="qnext" type="button" data-i18n="quiz.next">Volgende →</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-i18n="footer">Demo · smaakquiz voor wijnhandelaars — uw eigen assortiment, logo en kleuren mogelijk</p>
+    <p class="resp" data-i18n="resp.short">Geniet met mate. 18+</p>
+    <p class="copy" data-i18n="footer.copyright">© 2026 Egbert Meseure. Alle rechten voorbehouden.</p>
+  </div>
+</footer>
+<script src="wines.js?v=20261222c"></script>
+<script src="i18n.js?v=20261222c"></script>
+<script src="demo-i18n.js?v=20261222c"></script>
+<script src="quiz.js?v=20261222c"></script>
+
+</body>
+</html>

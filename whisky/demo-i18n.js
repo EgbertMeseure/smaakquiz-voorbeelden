@@ -1,0 +1,92 @@
+/* Copyright (c) 2026 Egbert Meseure. All rights reserved. */
+/* Teksten die alleen in deze demo anders zijn. */
+Object.assign(I18N.nl, {
+ "demo.back": "← 3 voorbeelden",
+ "resp.short": "Geniet met mate. 18+",
+ "intro.title": "Vind in <em>één minuut</em> de whisky die bij je past",
+ "step.type": "Herkomst & stijl",
+ "order.summary.type": "Herkomst & stijl",
+ "q.type.h": "Welke whisky spreekt je aan?",
+ "q.type.hint": "Meerdere keuzes mogelijk.",
+ "q.occ.h": "Waarvoor is de whisky?",
+ "opt.type.single": "Schotse single malt",
+ "opt.type.blend": "Schotse blend",
+ "opt.type.usa": "Amerikaans (bourbon)",
+ "opt.type.iers": "Iers",
+ "opt.type.japans": "Japans",
+ "opt.strength.midden.hint": "Rond 40%",
+ "opt.strength.sterk.hint": "Vanaf 45%, tot vatsterkte",
+ "note.real": "Echte voorbeeldflessen, indicatieve prijzen."
+});
+Object.assign(I18N.fr, {
+ "demo.back": "← 3 exemples",
+ "resp.short": "À consommer avec modération. 18+",
+ "intro.title": "Trouvez en <em>une minute</em> le whisky qui vous correspond",
+ "step.type": "Origine & style",
+ "order.summary.type": "Origine & style",
+ "q.type.h": "Quel whisky vous attire ?",
+ "q.type.hint": "Plusieurs choix possibles.",
+ "q.occ.h": "Pour quelle occasion ?",
+ "opt.type.single": "Single malt écossais",
+ "opt.type.blend": "Blend écossais",
+ "opt.type.usa": "Américain (bourbon)",
+ "opt.type.iers": "Irlandais",
+ "opt.type.japans": "Japonais",
+ "opt.strength.midden.hint": "Autour de 40 %",
+ "opt.strength.sterk.hint": "Dès 45 %, jusqu’au brut de fût",
+ "note.real": "Vraies bouteilles d’exemple, prix indicatifs."
+});
+Object.assign(I18N.en, {
+ "demo.back": "← 3 examples",
+ "resp.short": "Enjoy responsibly. 18+",
+ "intro.title": "Find the whisky that suits you in <em>one minute</em>",
+ "step.type": "Origin & style",
+ "order.summary.type": "Origin & style",
+ "q.type.h": "Which whisky appeals to you?",
+ "q.type.hint": "You can pick more than one.",
+ "q.occ.h": "What is the whisky for?",
+ "opt.type.single": "Scotch single malt",
+ "opt.type.blend": "Scotch blend",
+ "opt.type.usa": "American (bourbon)",
+ "opt.type.iers": "Irish",
+ "opt.type.japans": "Japanese",
+ "opt.strength.midden.hint": "Around 40%",
+ "opt.strength.sterk.hint": "From 45% up to cask strength",
+ "note.real": "Real example bottles, indicative prices."
+});
+Object.assign(I18N.es, {
+ "demo.back": "← 3 ejemplos",
+ "resp.short": "Disfruta con moderación. +18",
+ "intro.title": "Encuentra en <em>un minuto</em> el whisky que te va",
+ "step.type": "Origen y estilo",
+ "order.summary.type": "Origen y estilo",
+ "q.type.h": "¿Qué whisky te atrae?",
+ "q.type.hint": "Puedes elegir varias.",
+ "q.occ.h": "¿Para qué es el whisky?",
+ "opt.type.single": "Single malt escocés",
+ "opt.type.blend": "Blend escocés",
+ "opt.type.usa": "Americano (bourbon)",
+ "opt.type.iers": "Irlandés",
+ "opt.type.japans": "Japonés",
+ "opt.strength.midden.hint": "Alrededor del 40 %",
+ "opt.strength.sterk.hint": "Desde 45 %, hasta cask strength",
+ "note.real": "Botellas reales de ejemplo, precios orientativos."
+});
+Object.assign(I18N.de, {
+ "demo.back": "← 3 Beispiele",
+ "resp.short": "Genieße mit Maß. 18+",
+ "intro.title": "Finde in <em>einer Minute</em> den Whisky, der zu dir passt",
+ "step.type": "Herkunft & Stil",
+ "order.summary.type": "Herkunft & Stil",
+ "q.type.h": "Welcher Whisky spricht dich an?",
+ "q.type.hint": "Mehrere Antworten möglich.",
+ "q.occ.h": "Wofür ist der Whisky?",
+ "opt.type.single": "Schottischer Single Malt",
+ "opt.type.blend": "Schottischer Blend",
+ "opt.type.usa": "Amerikanisch (Bourbon)",
+ "opt.type.iers": "Irisch",
+ "opt.type.japans": "Japanisch",
+ "opt.strength.midden.hint": "Um 40 %",
+ "opt.strength.sterk.hint": "Ab 45 % bis Fassstärke",
+ "note.real": "Echte Beispielflaschen, Richtpreise."
+});

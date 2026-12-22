@@ -7,10 +7,10 @@
 .nres .nt .tier-head{margin-bottom:16px}
 .nc-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;align-items:stretch}
 .rc.nc{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--nc-card);border:1px solid var(--nc-line);border-radius:var(--nc-radius,0);color:var(--nc-ink);min-width:0}
-.nc-pic{position:relative;background:var(--nc-photo);aspect-ratio:3/4}
+.nc-pic{position:relative;box-sizing:border-box;padding-top:40px;background:var(--nc-photo);aspect-ratio:3/4}
 .nc-pic img{display:block;width:100%;height:100%;object-fit:contain}
 .rc.nc .m{position:absolute;left:10px;top:10px;right:auto;font-size:11px;padding:4px 8px;letter-spacing:.08em}
-.rc.nc .alt-m{background:transparent;border:1px solid currentColor;color:var(--nc-mute)}
+.rc.nc .nc-pic .m.alt-m,.rc.nc .m.alt-m{background:#fff;border:1px solid #8A8175;color:#3A342C}
 .nc-name{margin:14px 16px 2px;font-size:17px;line-height:1.25;min-height:2.5em;font-weight:600}
 .nc-price{margin:0 16px 10px;font-size:18px;font-weight:600;color:var(--nc-accent)}
 .nc-tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 16px 10px;padding:0;min-height:26px}

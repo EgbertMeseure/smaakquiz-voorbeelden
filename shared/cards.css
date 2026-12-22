@@ -1,0 +1,41 @@
+/* Copyright (c) 2026 Egbert Meseure. All rights reserved. */
+/* Overzichtelijke resultaatkaarten, gedeeld door de drie demo's.
+   Elke demo zet zijn eigen kleuren via --nc-* (zie de stijlpagina). */
+.nres{display:block !important}
+.nres .ttabs{display:none}
+.nres .nt{margin:0 0 36px}
+.nres .nt .tier-head{margin-bottom:16px}
+.nc-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;align-items:stretch}
+.rc.nc{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--nc-card);border:1px solid var(--nc-line);border-radius:var(--nc-radius,0);color:var(--nc-ink);min-width:0}
+.nc-pic{position:relative;background:var(--nc-photo);aspect-ratio:3/4}
+.nc-pic img{display:block;width:100%;height:100%;object-fit:contain}
+.rc.nc .m{position:absolute;left:10px;top:10px;right:auto;font-size:11px;padding:4px 8px;letter-spacing:.08em}
+.rc.nc .alt-m{background:transparent;border:1px solid currentColor;color:var(--nc-mute)}
+.nc-name{margin:14px 16px 2px;font-size:17px;line-height:1.25;min-height:2.5em;font-weight:600}
+.nc-price{margin:0 16px 10px;font-size:18px;font-weight:600;color:var(--nc-accent)}
+.nc-tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 16px 10px;padding:0;min-height:26px}
+.nc-tags li{font-size:12.5px;line-height:1;padding:6px 9px;border-radius:999px;background:var(--nc-tag);color:var(--nc-ink)}
+.nc-body{flex:1}
+.nc-txt{margin:0 16px 12px;font-size:14px;line-height:1.45;color:var(--nc-ink)}
+.nc-facts{margin:0 16px 12px;min-height:3.2em;padding-top:10px;border-top:1px solid var(--nc-line);font-size:13px;line-height:1.4;color:var(--nc-mute)}
+.nc-facts i{font-style:normal;opacity:.6}
+.ckd{margin:0 16px 12px;font-size:14px}
+.ckd summary{cursor:pointer;color:var(--nc-accent);min-height:32px;display:flex;align-items:center}
+.ckd p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--nc-mute)}
+.qty.cq{display:flex;align-items:center;gap:0;margin:0 16px 16px;align-self:flex-start;border:1px solid var(--nc-line);border-radius:var(--nc-radius-s,0)}
+.qty.cq button{width:40px;height:40px;border:0;background:none;color:var(--nc-ink);font-size:18px;cursor:pointer}
+.qty.cq input{width:40px;height:40px;border:0;text-align:center;background:none;color:var(--nc-ink);font:inherit;font-size:15px}
+@media (max-width:1180px){.nc-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){
+  .nres .ttabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px;position:sticky;top:0;z-index:3;background:var(--nc-bg)}
+  .nres .ttabs button{flex:0 0 auto;font:inherit;font-size:14px;min-height:42px;padding:0 14px;border:1px solid var(--nc-line);background:var(--nc-card);color:var(--nc-ink);border-radius:999px;cursor:pointer}
+  .nres .ttabs button[aria-selected="true"]{background:var(--nc-ink);color:var(--nc-bg);border-color:var(--nc-ink)}
+  .nres .nt{display:none;margin:0}
+  .nres .nt.on{display:block}
+  .nres .nt .tier-head{display:none}
+  .nc-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+  .rc.nc{flex:0 0 74%;scroll-snap-align:start}
+  .nc-pic{aspect-ratio:1/1}
+}
+@media (prefers-reduced-motion:no-preference){.opt.sel,.chip.sel{transition:background .15s,color .15s,border-color .15s}}
+@media (max-width:760px){header .wrap{padding-left:20px;padding-right:20px;box-sizing:border-box}}

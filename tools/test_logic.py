@@ -2,38 +2,33 @@
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8768'
-JS = r'''(tastes) => {
- const qs = QUESTIONS.filter(q => document.querySelector(`[data-q="${q}"]`));
- const choices = qs.map(q => {
-   const el = document.querySelector(`[data-q="${q}"]`);
-   const vals = [...new Set([...el.querySelectorAll('[data-v]')].map(b => b.dataset.v))];
-   if (el.hasAttribute('data-single')) return [q, vals];
-   const c = [[]]; const v2 = vals.filter(v => v !== 'any');
-   if (vals.includes('any')) c.push(['any']);
-   v2.forEach(v => c.push([v]));
-   for (let i = 0; i < v2.length; i++) for (let j = i + 1; j < v2.length; j++) c.push([v2[i], v2[j]]);
-   return [q, c];
- });
- const tasteList = (st.taste && !Array.isArray(st.taste) && typeof st.taste === 'object') ? tastes : [null];
+JS = r'''() => {
+ const W = typeof WINES !== 'undefined';
+ const P = { fris: { round: .2, body: .3, earthy: .35, sweet: .1 }, rond: { round: .8, body: .6, earthy: .45, sweet: .2 }, vol: { round: .6, body: .85, earthy: .7, sweet: .1 }, zacht: { round: .6, body: .4, earthy: .3, sweet: .8 }, any: { round: .5, body: .5, earthy: .5, sweet: .2 } };
+ const set = (q, v) => {
+   if (W && q === 'taste') st.taste = Object.assign({}, P[v]);
+   else if (q === 'occ' || q === 'serve') st[q] = v;
+   else if (q === 'strength') st.strength = v === 'any' ? null : v;
+   else if (q === 'type' || q === 'color') st[q] = [v];
+   else st[q] = v === 'any' ? [] : [v];
+ };
+ const choices = QUESTIONS.map(q => [q, [...new Set([...document.querySelectorAll(`[data-q="${q}"] [data-v]`)].map(b => b.dataset.v))]]);
  let combos = 0, fails = [], slots = 0, alt = 0;
  const rec = (i) => {
    if (i === choices.length) {
-     for (const ta of tasteList) {
-       if (ta) Object.assign(st.taste, ta);
-       const res = tierPicks(snapshot()); combos++; const ids = new Set();
-       for (const r of res) {
-         if (r.top.length !== 5) fails.push([JSON.stringify(snapshot()), r.tier.key, r.top.length]);
-         for (const x of r.top) { if (ids.has(x.w.id)) fails.push(['dup', x.w.id]); ids.add(x.w.id); if (!inTier(x.w, r.tier)) fails.push(['tier', x.w.id]); }
-         slots += r.top.length; alt += r.top.filter(x => x.exact === false).length;
-       }
+     const res = tierPicks(snapshot()); combos++; const ids = new Set();
+     for (const r of res) {
+       if (r.top.length !== 5) fails.push([JSON.stringify(snapshot()), r.tier.key, r.top.length]);
+       for (const x of r.top) { if (ids.has(x.w.id)) fails.push(['dup', x.w.id]); ids.add(x.w.id); if (!inTier(x.w, r.tier)) fails.push(['tier', x.w.id]); }
+       slots += r.top.length; alt += r.top.filter(x => x.exact === false).length;
      }
      return;
    }
    const [q, vals] = choices[i];
-   for (const v of vals) { st[q] = Array.isArray(v) ? v.slice() : v; rec(i + 1); }
+   for (const v of vals) { set(q, v); rec(i + 1); }
  };
  rec(0);
- return { qs: choices.map(c => c[0] + ':' + c[1].length), combos, nfails: fails.length, fails: fails.slice(0, 5), slots, alt, altShare: +(alt / slots).toFixed(3) };
+ return { qs: choices.map(c => c[0] + ':' + c[1].length), combos, nfails: fails.length, fails: fails.slice(0, 5), slots, alt, exactShare: +(1 - alt / slots).toFixed(3) };
 }'''
 TASTES = [{'round': a, 'body': b, 'earthy': c, 'sweet': d} for a in (0, .5, 1) for b in (0, 1) for c in (0, 1) for d in (.2, .9)]
 async def main():
@@ -41,6 +36,6 @@ async def main():
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
         pg = await b.new_page()
         for d in ('wijn', 'whisky', 'gin'):
-            await pg.goto(f'{BASE}/{d}/'); r = await pg.evaluate(JS, TASTES); print(d, json.dumps(r), flush=True)
+            await pg.goto(f'{BASE}/{d}/'); r = await pg.evaluate(JS); print(d, json.dumps(r), flush=True)
         await b.close()
 asyncio.run(main())

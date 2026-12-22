@@ -10,3 +10,9 @@ Prijzen zijn indicatief. `tools/build_demos.py` bouwt de demo's opnieuw vanuit d
 `tools/test_logic.py` en `tools/test_ui.py` testen alle antwoordcombinaties en de pagina's in 5 talen.
 
 © 2026 Egbert Meseure. Alle rechten voorbehouden.
+
+## Stap 2
+- `shared/flow.js`: één klik per vraag (meteen door), chips heropenen een vraag, nieuwe kaarten, tabbladen per prijsklasse op gsm.
+- `shared/cards.css`: kaartopmaak; kleuren per demo via `--nc-*`.
+- `*/img/*.webp`: echte productfoto's in één stijl (achtergrond weg, zelfde canvas en basislijn).
+- `tools/apply_v2.py` zette dit eenmalig in de demo's; `tools/test_flow.py` test klikflow, kaarten, talen en schermbreedtes.

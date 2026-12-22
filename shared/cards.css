@@ -59,3 +59,7 @@
 .rc.nc .nc-notes>div{display:grid;grid-template-columns:5.2em 1fr;gap:6px;padding:3px 0}
 .rc.nc .nc-notes dt{font-weight:600;color:var(--nc-mute)}
 .rc.nc .nc-notes dd{margin:0}
+
+.opt.is-off{opacity:.38;cursor:not-allowed;filter:grayscale(1);border-style:dashed}
+.opt.is-off .cnt{display:none}
+.opt .why-off{display:block;margin-top:4px;font-size:14px;font-style:italic;color:inherit}

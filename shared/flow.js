@@ -20,6 +20,40 @@
     any: { round: .5, body: .5, earthy: .5, sweet: .2 }
   };
 
+
+  /* ---------- 0. wijnregels: eten x kleur x smaakstijl ----------
+     Bronnen (WSET, Wine Folly, Jancis Robinson, Decanter-achtige gidsen) in de onderzoeksmap, niet in deze repo.
+     Kern: gewicht volgt gewicht; tannine past bij vet en eiwit, niet bij vis of groenten;
+     bij dessert moet de wijn minstens even zoet zijn. */
+  const WSTY = w => (w.sweet >= .5 || w.type === 'zoet') ? 'zacht' : w.body >= .7 ? 'vol' : (w.body <= .35 || w.round <= .3) ? 'fris' : 'rond';
+  const FIT = {
+    vis:     { wit: ['fris', 'rond', 'vol'], bubbels: ['fris', 'rond', 'vol'], rose: ['fris', 'rond'], rood: ['fris'], zoet: [] },
+    vlees:   { rood: ['rond', 'vol'], wit: ['vol'], rose: ['vol'], bubbels: [], zoet: [] },
+    wild:    { rood: ['rond', 'vol'], wit: [], rose: [], bubbels: [], zoet: [] },
+    kaas:    { rood: ['fris', 'rond', 'vol'], wit: ['fris', 'rond', 'vol', 'zacht'], rose: ['fris', 'rond', 'vol'], bubbels: ['fris', 'rond', 'vol', 'zacht'], zoet: ['zacht'] },
+    veg:     { wit: ['fris', 'rond', 'vol'], rose: ['fris', 'rond', 'vol'], bubbels: ['fris', 'rond'], rood: ['fris', 'rond'], zoet: [] },
+    dessert: { zoet: ['zacht'], bubbels: ['zacht'], wit: ['zacht'], rose: ['zacht'], rood: [] }
+  };
+  const COLS = ['rood', 'wit', 'rose', 'bubbels', 'zoet'];
+  function foodOf(s) { return (s && s.food && s.food[0]) || null; }
+  function fitOK(food, col, sty) { if (col === 'zoet' && sty !== 'zacht') return false; if (!food || !FIT[food]) return true; return (FIT[food][col] || []).includes(sty); }
+  function colOK(food, col) { if (!food || !FIT[food]) return true; if (col === 'any') return true; return (FIT[food][col] || []).length > 0; }
+  function tasteOK(food, cols, sty) { if (sty === 'any') return true; return (cols && cols.length && cols[0] !== 'any' ? cols : COLS).some(c => fitOK(food, c, sty)); }
+  function wineFits(w, s) { return fitOK(foodOf(s), w.type, WSTY(w)); }
+  window.WINE_RULES = { FIT, WSTY, fitOK, colOK, tasteOK, wineFits };
+  if (IS_WINE) {
+    const baseHard = hardMatch;
+    hardMatch = function (w, s) {
+      if (!baseHard(w, s)) return false;
+      if (!wineFits(w, s)) return false;
+      const tk = s.tasteKey !== undefined ? s.tasteKey : st.tasteKey;
+      if (tk && tk !== 'any' && WSTY(w) !== tk) return false;
+      return true;
+    };
+    const baseSnap = snapshot;
+    snapshot = function () { const s = baseSnap(); s.tasteKey = st.tasteKey || null; return s; };
+  }
+
   /* ---------- 1. één klik per vraag ---------- */
   function setAnswer(q, v) {
     if (IS_WINE) {
@@ -36,6 +70,11 @@
     }
     st['_' + q] = v;
     answered.add(q);
+    if (IS_WINE && (q === 'food' || q === 'color')) {
+      const f = foodOf(st);
+      if (st._color && st._color !== 'any' && !colOK(f, st._color)) { st.color = []; delete st._color; answered.delete('color'); }
+      if (st.tasteKey && !tasteOK(f, st.color, st.tasteKey)) { st.tasteKey = null; st.taste = Object.assign({}, WINE_TASTE.any); delete st._taste; answered.delete('taste'); }
+    }
   }
   function markGroup(q, v) {
     document.querySelectorAll(`[data-q="${q}"] [data-v]`).forEach(b => {
@@ -63,6 +102,7 @@
     if (busy || !stepEl.classList.contains('on')) return;
     busy = true;
     const q = g.dataset.q, v = b.dataset.v;
+    if (b.disabled || b.getAttribute('aria-disabled') === 'true') { busy = false; return; }
     setAnswer(q, v);
     markGroup(q, v);
     setTimeout(() => {
@@ -83,7 +123,9 @@
   const origCount = countFor;
   countFor = function (q, v) {
     const s = snapshot();
-    if (IS_WINE && q === 'taste') return ITEMS.filter(w => hardMatch(w, s)).length;
+    if (IS_WINE && q === 'taste') { s.tasteKey = v; return ITEMS.filter(w => hardMatch(w, s)).length; }
+    if (IS_WINE && q === 'food') { s.tasteKey = null; s.color = []; s.food = v === 'any' ? [] : [v]; return ITEMS.filter(w => hardMatch(w, s)).length; }
+    if (IS_WINE && q === 'color') { s.tasteKey = null; s.color = v === 'any' ? [] : [v]; return ITEMS.filter(w => hardMatch(w, s)).length; }
     if (v === 'any' && q !== 'type' && q !== 'color') {
       s[q] = Array.isArray(s[q]) ? [] : null;
       return ITEMS.filter(w => hardMatch(w, s)).length;
@@ -100,7 +142,27 @@
     document.querySelectorAll('.step [data-q] [data-v]').forEach(b => {
       const g = b.closest('[data-q]');
       const n = countFor(g.dataset.q, b.dataset.v);
-      b.classList.toggle('is-zero', n === 0);
+      let off = false;
+      if (IS_WINE) {
+        const f = foodOf(st), q = g.dataset.q, v = b.dataset.v;
+        if (q === 'color') off = !colOK(f, v);
+        if (q === 'taste') off = !tasteOK(f, st.color, v);
+        let r = b.querySelector('.why-off');
+        if (off) {
+          if (!r) { r = document.createElement('small'); r.className = 'why-off'; b.appendChild(r); }
+          r.textContent = (q === 'taste' && !tasteOK(null, st.color, v)) || !f ? t('fit.nocol') : t('fit.no', { food: short(t('opt.food.' + f)).toLowerCase() });
+        } else if (r) r.remove();
+        if (q === 'taste' && v !== 'any') {
+          const hint = b.querySelector('small[data-i18n]');
+          const c = st.color && st.color[0];
+          const k = 'wt.' + v + '.' + (c || 'any');
+          if (hint) hint.textContent = t(k) !== k ? t(k) : t('opt.wtaste.' + v + '.hint');
+        }
+      }
+      b.disabled = off;
+      b.setAttribute('aria-disabled', off ? 'true' : 'false');
+      b.classList.toggle('is-off', off);
+      b.classList.toggle('is-zero', !off && n === 0);
     });
   };
 
@@ -197,6 +259,8 @@
     const pk = primaryKey(), pc = chosen(s, pk);
     if (pc.length && !pc.includes(primaryOf(w))) return notThis(optLabel(pk, primaryOf(w)), optLabel(pk, pc[0]));
     if (IS_WINE) {
+      const tk = s.tasteKey;
+      if (tk && tk !== 'any' && WSTY(w) !== tk) return notThis(optLabel('taste', WSTY(w)), optLabel('taste', tk));
       if (s.food.length && !s.food.some(f => (w.food || []).includes(f))) return t('alt.less', { x: low(optLabel('food', s.food[0])) });
       if (s.region.length && !s.region.includes(w.regionKey)) return notThis(w.region || w.regionKey, optLabel('region', s.region[0]));
       if (s.occ && !(w.occ || []).includes(s.occ)) return t('alt.less', { x: low(optLabel('occ', s.occ)) });
@@ -210,7 +274,8 @@
   }
   window.rankKey = function (x) { return [x.p, x.exact ? 1 : 0, x.h, x.s]; };
   tierPicks = function (s) {
-    const scored = ITEMS.map(w => ({ w, s: score(w), exact: hardMatch(w, s), p: primaryOK(w, s) ? 1 : 0, h: soft(w, s) }));
+    const pool = IS_WINE ? ITEMS.filter(w => wineFits(w, s)) : ITEMS;
+    const scored = pool.map(w => ({ w, s: score(w), exact: hardMatch(w, s), p: primaryOK(w, s) ? 1 : 0, h: soft(w, s) }));
     return (PRICE_TIERS || []).map(tier => {
       const inT = scored.filter(x => inTier(x.w, tier))
         .sort((a, b) => (b.p - a.p) || ((b.exact ? 1 : 0) - (a.exact ? 1 : 0)) || (b.h - a.h) || (b.s - a.s));

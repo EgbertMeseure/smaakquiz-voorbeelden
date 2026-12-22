@@ -16,7 +16,7 @@ JS=r'''async () => {
    if (W) { if (q==='occ') st.occ = v==='any'?null:v; else if (q==='food') st.food = v==='any'?[]:[v]; else if (q==='color') st.color=[v]; else if (q==='taste'){st.taste=Object.assign({},P[v]); st.tasteKey=v;} else if (q==='region'){st.region=v==='any'?[]:[v]; st.style=null;} }
    else { if (q==='occ') st.occ = v==='any'?null:v; else if (q==='serve') st.serve=v; else if (q==='strength') st.strength=v==='any'?null:v; else if (q==='type') st.type=[v]; else st[q]=v==='any'?[]:[v]; }
  };
- let combos=0, fails=[], primShort=[], countChecks=0, dimChecks=0;
+ let disChecks=0, combos=0, fails=[], primShort=[], countChecks=0, dimChecks=0;
  const F = (m) => { if (fails.length < 30) fails.push(m); else fails.length++; };
  const rec = (i, path) => {
    if (i === opts.length) {
@@ -24,7 +24,9 @@ JS=r'''async () => {
      const s = snapshot(), res = tierPicks(s);
      const pc = (s[PK]||[]).filter(v=>v!=='any');
      for (const r of res) {
-       const all = ITEMS.filter(w => inTier(w, r.tier));
+       const FW = w => !W || WINE_RULES.fitOK((s.food||[])[0]||null, w.type, WINE_RULES.WSTY(w));
+       const all = ITEMS.filter(w => inTier(w, r.tier) && FW(w));
+       if (r.top.some(x => !FW(x.w))) F(['rule-broken', path, r.tier.key]);
        const want = Math.min(5, all.length);
        if (r.top.length !== want) F(['count', path, r.tier.key, r.top.length]);
        const ids = new Set(r.top.map(x=>x.w.id)); if (ids.size !== r.top.length) F(['dup', path, r.tier.key]);
@@ -64,18 +66,21 @@ JS=r'''async () => {
        /* onafhankelijke telling */
        const s = snapshot();
        let ind;
-       if (W) { if (q==='occ') s.occ=v==='any'?null:v; else if (q==='food') s.food=v==='any'?[]:[v]; else if (q==='color') s.color=[v]; else if (q==='region') s.region=v==='any'?[]:[v]; }
+       if (W) { if (q==='occ') s.occ=v==='any'?null:v; else if (q==='food') {s.food=v==='any'?[]:[v]; s.color=[]; s.tasteKey=null;} else if (q==='color') {s.color=v==='any'?[]:[v]; s.tasteKey=null;} else if (q==='taste') s.tasteKey=v; else if (q==='region') s.region=v==='any'?[]:[v]; }
        else { if (q==='occ') s.occ=v==='any'?null:v; else if (q==='serve') s.serve=v; else if (q==='strength') s.strength=v==='any'?null:v; else if (q==='type') s.type=[v]; else s[q]=v==='any'?[]:[v]; }
        ind = ITEMS.filter(w => hardMatch(w, s)).length;
        if (c) { countChecks++; const shown = parseInt(c.textContent.replace(/\D+/g,''), 10); if (shown !== ind) F(['shown-count', q, v, shown, ind, expect]); }
        dimChecks++;
-       if ((ind === 0) !== b.classList.contains('is-zero')) F(['dim', q, v, ind, b.className]);
+       if (!b.disabled && (ind === 0) !== b.classList.contains('is-zero')) F(['dim', q, v, ind, b.className]);
+       if (W) { const f=(st.food||[])[0]||null; const shouldOff = q==='color' ? !WINE_RULES.colOK(f,v) : q==='taste' ? !WINE_RULES.tasteOK(f, st.color, v) : false;
+         if (shouldOff !== b.disabled) F(['disabled-mismatch', q, v, f, st.color]); if (b.disabled) disChecks++; }
      }
-     const vals2 = vals; set(q, vals2[(n * 7 + i * 3) % vals2.length]);
+     const en = vals.filter(v => { const b=document.querySelector(`.step [data-q="${q}"] [data-v="${v}"]`); return b && !b.disabled; });
+     set(q, en[(n * 7 + i * 3) % en.length]);
    }
  }
  const ps = {}; primShort.forEach(([p,t,n]) => ps[p+'@'+t] = n);
- return { qs: opts.map(o => o[0]+':'+o[1].length), combos, nfails: fails.length, fails, primShort: ps, countChecks, dimChecks };
+ return { qs: opts.map(o => o[0]+':'+o[1].length), combos, nfails: fails.length, fails, primShort: ps, countChecks, dimChecks, disChecks };
 }'''
 async def main():
     async with async_playwright() as p:

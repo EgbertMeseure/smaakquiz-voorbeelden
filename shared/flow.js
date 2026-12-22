@@ -92,6 +92,18 @@
     return origCount(q, v);
   };
 
+
+  /* Antwoorden zonder exacte match: gedimd met rode "0"-telling, blijven klikbaar. */
+  const origUpdate = updateCounts;
+  updateCounts = function () {
+    origUpdate();
+    document.querySelectorAll('.step [data-q] [data-v]').forEach(b => {
+      const g = b.closest('[data-q]');
+      const n = countFor(g.dataset.q, b.dataset.v);
+      b.classList.toggle('is-zero', n === 0);
+    });
+  };
+
   const origShow = show;
   show = function () {
     origShow();
@@ -138,6 +150,75 @@
     bx.innerHTML = chips.join('');
   };
 
+  /* ---------- 1b. volgorde per prijsklasse ----------
+     Harde voorkeur: de gekozen herkomst/stijl (whisky, gin) of kleur (wijn) komt altijd eerst.
+     Binnen die groep: exacte matches bovenaan, dan de beste gedeeltelijke match
+     (smaak weegt het zwaarst, dan sterkte/eten, dan serveren/regio, dan moment). Pas daarna andere. */
+  function chosen(s, k) { return (s[k] || []).filter(v => v !== 'any'); }
+  function primaryKey() { return IS_WINE ? 'color' : 'type'; }
+  function primaryOf(w) { return IS_WINE ? w.type : w.sub; }
+  function primaryOK(w, s) { const c = chosen(s, primaryKey()); return !c.length || c.includes(primaryOf(w)); }
+  function soft(w, s) {
+    let h = 0;
+    if (IS_WINE) {
+      const tt = st.taste || {};
+      const d = (Math.abs(tt.round - w.round) + Math.abs(tt.body - w.body) + Math.abs(tt.earthy - w.earthy) + Math.abs(tt.sweet - w.sweet) * .5) / 3.5;
+      if (st.tasteKey && st.tasteKey !== 'any') h += 8 * (1 - d);
+      if (!s.food.length || s.food.some(f => (w.food || []).includes(f))) h += 4;
+      if (!s.region.length || s.region.includes(w.regionKey)) h += 2;
+      if (!s.occ || (w.occ || []).includes(s.occ)) h += 1;
+      return h;
+    }
+    if (!s.taste.length || s.taste.some(x => (w.taste || []).includes(x))) h += 8;
+    if (!s.strength || w.strength === s.strength) h += 4;
+    if (!s.serve || s.serve === 'any' || (w.serve || []).includes(s.serve)) h += 2;
+    if (!s.occ || (w.occ || []).includes(s.occ)) h += 1;
+    return h;
+  }
+  function optLabel(q, v) {
+    const k = 'alt.short.' + q + '.' + v;
+    if (t(k) !== k) return t(k);
+    const btn = document.querySelector(`[data-q="${q}"] [data-v="${v}"]`);
+    if (!btn) return v;
+    const sp = btn.querySelector('[data-i18n]');
+    let l;
+    if (sp) l = sp.textContent; else { const c = btn.cloneNode(true); c.querySelectorAll('.cnt,small').forEach(n => n.remove()); l = c.textContent; }
+    return short(l.trim());
+  }
+  function low(x) {
+    const L = typeof currentLang !== 'undefined' ? currentLang : 'nl';
+    if (L === 'de') return /^\S*(ig|isch|lich|süß|mild|stark|modern|trocken)(\s|$)/i.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x;
+    if (/^(Japan|Iers|Irish|Schot|Scotch|Bourbon|Amerika|America|London)/.test(x)) return x;
+    return x.charAt(0).toLowerCase() + x.slice(1);
+  }
+  function notThis(a, b) { return t('alt.diff', { a: a, b: low(b) }); }
+  /* Korte uitleg waarom een fles een alternatief is: het eerste verschil met de keuze. */
+  function whyAlt(w, s) {
+    const pk = primaryKey(), pc = chosen(s, pk);
+    if (pc.length && !pc.includes(primaryOf(w))) return notThis(optLabel(pk, primaryOf(w)), optLabel(pk, pc[0]));
+    if (IS_WINE) {
+      if (s.food.length && !s.food.some(f => (w.food || []).includes(f))) return t('alt.less', { x: low(optLabel('food', s.food[0])) });
+      if (s.region.length && !s.region.includes(w.regionKey)) return notThis(w.region || w.regionKey, optLabel('region', s.region[0]));
+      if (s.occ && !(w.occ || []).includes(s.occ)) return t('alt.less', { x: low(optLabel('occ', s.occ)) });
+      return '';
+    }
+    if (s.taste.length && !s.taste.some(x => (w.taste || []).includes(x))) return notThis(optLabel('taste', (w.taste || [])[0] || ''), optLabel('taste', s.taste[0]));
+    if (s.strength && w.strength !== s.strength) return notThis(optLabel('strength', w.strength), optLabel('strength', s.strength));
+    if (s.serve && s.serve !== 'any' && !(w.serve || []).includes(s.serve)) return t('alt.less', { x: low(optLabel('serve', s.serve)) });
+    if (s.occ && !(w.occ || []).includes(s.occ)) return t('alt.less', { x: low(optLabel('occ', s.occ)) });
+    return '';
+  }
+  window.rankKey = function (x) { return [x.p, x.exact ? 1 : 0, x.h, x.s]; };
+  tierPicks = function (s) {
+    const scored = ITEMS.map(w => ({ w, s: score(w), exact: hardMatch(w, s), p: primaryOK(w, s) ? 1 : 0, h: soft(w, s) }));
+    return (PRICE_TIERS || []).map(tier => {
+      const inT = scored.filter(x => inTier(x.w, tier))
+        .sort((a, b) => (b.p - a.p) || ((b.exact ? 1 : 0) - (a.exact ? 1 : 0)) || (b.h - a.h) || (b.s - a.s));
+      const top = inT.slice(0, PER_TIER).map(x => x.exact ? x : Object.assign({}, x, { why: whyAlt(x.w, s) }));
+      return { tier, top, exactCount: inT.filter(x => x.exact).length, primaryCount: inT.filter(x => x.p).length };
+    });
+  };
+
   /* ---------- 2. kaarten ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function price(w) {
@@ -145,7 +226,15 @@
     return isFinite(n) ? '€ ' + n.toFixed(2).replace('.', ',') : '€ —';
   }
   function short(label) { return String(label).split(' / ')[0]; }
+  function noteOf(w) {
+    if (typeof NOTES === 'undefined' || !NOTES[w.id]) return null;
+    const L = typeof currentLang !== 'undefined' ? currentLang : 'nl';
+    const n = NOTES[w.id];
+    return { tags: n.tags[L] || n.tags.nl, txt: n[L] || n.nl };
+  }
   function tags(w) {
+    const nt = noteOf(w);
+    if (nt) return nt.tags.slice(0, 3);
     if (!IS_WINE) return (w.taste || []).slice(0, 3).map(x => short(t('opt.taste.' + x)));
     const out = [];
     if (w.round <= .35) out.push(t('taste.chip.fresh')); else if (w.round >= .65) out.push(t('taste.chip.round'));
@@ -161,6 +250,11 @@
     }
     const sv = (w.serve || [])[0];
     return (w.style ? w.style + '. ' : '') + (sv ? t('card.serve.' + sv) : '');
+  }
+  function notesBlock(w) {
+    const nt = noteOf(w);
+    if (!nt) return `<p class="nc-txt">${esc(sentence(w))}</p>`;
+    return `<dl class="nc-notes">${['n', 'p', 'f'].map(k => `<div><dt>${esc(t('notes.' + k))}</dt><dd>${esc(nt.txt[k])}</dd></div>`).join('')}</dl>`;
   }
   function facts(w) {
     if (IS_WINE) return [w.region, w.country ? t('country.' + w.country) : '', w.grape].filter(Boolean);
@@ -181,6 +275,7 @@
     const badge = x.exact === false
       ? `<span class="m alt-m">${t('label.alt')}</span>`
       : `<span class="m">${t('label.match', { pct: pct })}</span>`;
+    const diff = x.exact === false && x.why ? `<p class="nc-diff">${esc(t('label.alt'))}: ${esc(x.why)}</p>` : '';
     let ck = '';
     if (!IS_WINE) {
       const c = cocktailFor(w, used);
@@ -196,8 +291,9 @@
       <div class="nc-pic">${badge}<img src="${img}" width="480" height="640" loading="lazy" decoding="async" alt="${esc(nm)}"></div>
       <h3 class="nc-name">${esc(nm)}</h3>
       <div class="nc-price">${price(w)}</div>
+      ${diff}
       <ul class="nc-tags">${tags(w).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
-      <div class="nc-body"><p class="nc-txt">${esc(sentence(w))}</p>${ck}</div>
+      <div class="nc-body">${notesBlock(w)}${ck}</div>
       <p class="nc-facts">${facts(w).map(esc).join('<i aria-hidden="true"> · </i>')}</p>
       ${qtyCtl(w)}
     </article>`;
@@ -211,11 +307,14 @@
     if (activeTier >= tiers.length) activeTier = 0;
     const tabs = `<div class="ttabs" role="tablist">${tiers.map(({ tier }, i) =>
       `<button type="button" role="tab" data-tab="${i}" aria-selected="${i === activeTier}">${t('tier.' + tier.key)}</button>`).join('')}</div>`;
-    const body = tiers.map(({ tier, top }, i) => {
+    const pc = chosen(snapshot(), primaryKey());
+    const body = tiers.map(({ tier, top, primaryCount }, i) => {
+      const gap = pc.length && primaryCount < top.length
+        ? `<p class="tier-gap">${esc(t(primaryCount ? 'tier.gap' : 'tier.gap0', { n: primaryCount, x: low(optLabel(primaryKey(), pc[0])) }))}</p>` : '';
       top.forEach(x => picks.push(x.w));
       const max = top.length ? Math.max.apply(null, top.map(x => x.s)) : 1;
       return `<section class="tier nt${i === activeTier ? ' on' : ''}" data-tier="${tier.key}" role="tabpanel">
-        <div class="tier-head"><h3>${t('tier.' + tier.key)}</h3></div>
+        <div class="tier-head"><h3>${t('tier.' + tier.key)}</h3>${gap}</div>
         <div class="nc-row">${top.map(x => card(x, max, used)).join('')}</div>
       </section>`;
     }).join('');

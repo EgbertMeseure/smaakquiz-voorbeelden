@@ -224,8 +224,9 @@ footer .resp{margin-top:8px;font-size:12px}
 .real-note{font-size:13px;opacity:.8;margin:-8px 0 18px;max-width:52em}
 .nres{--nc-card:#fff;--nc-photo:#fff;--nc-line:#E6E4E0;--nc-ink:#111;--nc-mute:#6B6B6B;--nc-accent:#111;--nc-tag:#F2F0EC;--nc-bg:#fff;--nc-radius:18px;--nc-radius-s:999px}
 .rc.nc .nc-name{font-family:inherit}
+:root{--zero:#B42318;--any-line:var(--ink);--any-bg:var(--bg);--any-focus:#111}
 </style>
-<link rel="stylesheet" href="../shared/cards.css?v=20261222e">
+<link rel="stylesheet" href="../shared/cards.css?v=20261222h">
 </head>
 <body data-i18n-title="meta.title.style2">
 
@@ -282,7 +283,7 @@ footer .resp{margin-top:8px;font-size:12px}
           <button class="opt" type="button" data-v="puur"><span data-i18n="opt.serve.puur">Puur / on the rocks</span><small data-i18n="opt.serve.puur.hint">Neat of met een ijsblokje</small></button>
           <button class="opt" type="button" data-v="cocktail"><span data-i18n="opt.serve.cocktail">Cocktail</span><small data-i18n="opt.serve.cocktail.hint">Geschud of geroerd, in een glas</small></button>
           <button class="opt" type="button" data-v="longdrink"><span data-i18n="opt.serve.longdrink">Longdrink / mixer</span><small data-i18n="opt.serve.longdrink.hint">Met tonic, soda of ginger beer</small></button>
-          <button class="opt" type="button" data-v="any"><span data-i18n="opt.serve.any">Geen voorkeur</span><small data-i18n="opt.serve.any.hint">Laat je verrassen</small></button>
+          <button class="opt opt-any" type="button" data-v="any"><span data-i18n="opt.serve.any">Geen voorkeur</span><small data-i18n="opt.serve.any.hint">Laat je verrassen</small></button>
         </div>
       </div>
       <div class="step" data-s="type">
@@ -293,7 +294,7 @@ footer .resp{margin-top:8px;font-size:12px}
           <button class="opt" type="button" data-v="klassiek"><span data-i18n="opt.type.klassiek">Klassiek droog</span></button>
           <button class="opt" type="button" data-v="modern"><span data-i18n="opt.type.modern">Modern & botanisch</span></button>
           <button class="opt" type="button" data-v="gerijpt"><span data-i18n="opt.type.gerijpt">Zoet of vatgerijpt</span></button>
-          <button class="opt" type="button" data-v="any"><span data-i18n="opt.type.any">Geen voorkeur</span></button>
+          <button class="opt opt-any" type="button" data-v="any"><span data-i18n="opt.type.any">Geen voorkeur</span><small data-i18n="opt.anyHint">Toon mij alles</small></button>
         </div>
       </div>
       <div class="step" data-s="taste">
@@ -305,7 +306,7 @@ footer .resp{margin-top:8px;font-size:12px}
           <button class="opt" type="button" data-v="citrus"><span data-i18n="opt.taste.citrus">Fris / citrus</span><small data-i18n="opt.taste.citrus.hint">Helder, zurig en levendig</small></button>
           <button class="opt" type="button" data-v="bitter"><span data-i18n="opt.taste.bitter">Bitter / kruidig</span><small data-i18n="opt.taste.bitter.hint">Kruiden, bitters en botanicals</small></button>
           <button class="opt" type="button" data-v="rook"><span data-i18n="opt.taste.rook">Rokerig / pittig</span><small data-i18n="opt.taste.rook.hint">Turf, rook of peper</small></button>
-          <button class="opt" type="button" data-v="any"><span data-i18n="opt.taste.any">Geen voorkeur</span></button>
+          <button class="opt opt-any" type="button" data-v="any"><span data-i18n="opt.taste.any">Geen voorkeur</span><small data-i18n="opt.anyHint">Toon mij alles</small></button>
         </div>
       </div>
       <div class="step" data-s="strength">
@@ -316,7 +317,7 @@ footer .resp{margin-top:8px;font-size:12px}
           <button class="opt" type="button" data-v="licht"><span data-i18n="opt.strength.licht">Licht / lager alcohol</span><small data-i18n="opt.strength.licht.hint">Likeuren en toegankelijke dranken</small></button>
           <button class="opt" type="button" data-v="midden"><span data-i18n="opt.strength.midden">Klassieke sterkte</span><small data-i18n="opt.strength.midden.hint">Een standaard fles, rond 40%</small></button>
           <button class="opt" type="button" data-v="sterk"><span data-i18n="opt.strength.sterk">Krachtig</span><small data-i18n="opt.strength.sterk.hint">Vatsterkte of overproof</small></button>
-          <button class="opt" type="button" data-v="any"><span data-i18n="opt.strength.any">Geen voorkeur</span></button>
+          <button class="opt opt-any" type="button" data-v="any"><span data-i18n="opt.strength.any">Geen voorkeur</span><small data-i18n="opt.anyHint">Toon mij alles</small></button>
         </div>
       </div>
 
@@ -364,11 +365,12 @@ footer .resp{margin-top:8px;font-size:12px}
     <p class="copy" data-i18n="footer.copyright">© 2026 Egbert Meseure. Alle rechten voorbehouden.</p>
   </div>
 </footer>
-<script src="spirits.js?v=20261222d"></script>
-<script src="i18n.js?v=20261222d"></script>
-<script src="demo-i18n.js?v=20261222d"></script>
-<script src="quiz.js?v=20261222d"></script>
-<script src="../shared/flow.js?v=20261222d"></script>
+<script src="spirits.js?v=20261222h"></script>
+<script src="i18n.js?v=20261222h"></script>
+<script src="demo-i18n.js?v=20261222h"></script>
+<script src="notes.js?v=20261222h"></script>
+<script src="quiz.js?v=20261222h"></script>
+<script src="../shared/flow.js?v=20261222h"></script>
 
 </body>
 </html>

@@ -29,7 +29,7 @@ JS=r'''() => {
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox']); res={}
-        for name,base in (('before','http://localhost:8792'),('after','http://localhost:8765')):
+        for name,base in (('before','http://localhost:8765'),('after','http://localhost:8765')):
             for d in ('wijn','whisky','gin'):
                 pg=await b.new_page(); await pg.goto(f'{base}/{d}/index.html'); await pg.wait_for_timeout(400)
                 res.setdefault(d,{})[name]=await pg.evaluate(JS); await pg.close()
